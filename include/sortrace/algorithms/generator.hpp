@@ -5,8 +5,10 @@
 
 #include "sortrace/algorithms/step.hpp"
 
+#include <cassert>
 #include <coroutine>
 #include <exception>
+#include <memory>
 #include <utility>
 
 namespace sortrace {
@@ -19,15 +21,16 @@ class StepGenerator
 public:
     struct promise_type
     {
-        Step<T>            current;
+        const Step<T>*     current = nullptr;
         std::exception_ptr error;
 
         StepGenerator get_return_object() { return StepGenerator(std::coroutine_handle<promise_type>::from_promise(*this)); }
         std::suspend_always initial_suspend() noexcept { return {}; } // Lazy: nothing runs before next().
         std::suspend_always final_suspend() noexcept { return {}; }
-        std::suspend_always yield_value(Step<T> step) { current = std::move(step); return {}; }
-        void return_void() noexcept {}
-        void unhandled_exception() { error = std::current_exception(); }
+        // The yielded Step lives in the coroutine frame until the next resume, so pointing at it is enough.
+        std::suspend_always yield_value(const Step<T>& step) noexcept { current = std::addressof(step); return {}; }
+        void return_void() noexcept { current = nullptr; } // The last yielded Step no longer exists.
+        void unhandled_exception() { current = nullptr; error = std::current_exception(); }
     };
 
     StepGenerator() = default;
@@ -57,8 +60,12 @@ public:
         return !m_Handle.done();
     }
 
-    /// The Step produced by the last successful next().
-    [[nodiscard]] const Step<T>& value() const { return m_Handle.promise().current; }
+    /// The Step produced by the last successful next(). Only valid until the next call to next().
+    [[nodiscard]] const Step<T>& value() const
+    {
+        assert(m_Handle && !m_Handle.done() && m_Handle.promise().current != nullptr);
+        return *m_Handle.promise().current;
+    }
 
 private:
     explicit StepGenerator(std::coroutine_handle<promise_type> handle) : m_Handle(handle) {}

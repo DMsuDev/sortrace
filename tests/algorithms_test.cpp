@@ -227,3 +227,17 @@ TEST(GeneratorSort, AuxIsEmptyWhenTheAlgorithmOptsOut)
     NoAuxProbe probe;
     EXPECT_THROW((void)record<int>(probe, std::vector<int>{ 2, 1 }), std::out_of_range);
 }
+
+#if GTEST_HAS_DEATH_TEST && !defined(NDEBUG)
+StepGenerator<int> oneSwap() { co_yield Step<int>::swap(0, 1); }
+
+// Once the coroutine is done, the last Step is gone: reading it must fail loudly in Debug.
+TEST(StepGeneratorDeathTest, ValueAfterTheEndAssertsInDebug)
+{
+    auto generator = oneSwap();
+    ASSERT_TRUE(generator.next());
+    EXPECT_EQ(generator.value().kind, Step<int>::Kind::Swap);
+    ASSERT_FALSE(generator.next());
+    EXPECT_DEATH((void)generator.value(), "");
+}
+#endif
