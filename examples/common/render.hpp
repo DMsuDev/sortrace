@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <format>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -69,7 +70,7 @@ inline const char* stateName(Playback<int>::State state)
     using detail::Cell;
 
     const auto  data = playback.getData();
-    const int   top  = *std::ranges::max_element(data);
+    const int   top  = std::max(1, data.empty() ? 1 : *std::ranges::max_element(data)); // At least 1, because the bar heights divide by it.
     const bool  gap  = data.size() <= 56;
     const char* eol  = opt.color ? "\x1b[K" : "";
 
@@ -127,13 +128,10 @@ inline const char* stateName(Playback<int>::State state)
     };
 
     // 2. Compose the frame.
-    std::string out;
-    char line[256];
-
-    std::snprintf(line, sizeof line, "  %s  %s   step %zu / %zu   %.0f%%", paint(opt.color, ansi::bold, opt.title).c_str(),
-                  detail::stateName(playback.getState()), playback.getCurrentOperationIndex(),
-                  playback.getTotalOperations(), static_cast<double>(playback.getProgress()) * 100.0);
-    out += line; out += eol; out += '\n';
+    std::string out = std::format("  {}  {}   step {} / {}   {:.0f}%", paint(opt.color, ansi::bold, opt.title),
+                                  detail::stateName(playback.getState()), playback.getCurrentOperationIndex(),
+                                  playback.getTotalOperations(), static_cast<double>(playback.getProgress()) * 100.0);
+    out += eol; out += '\n';
 
     for (int row = kBarRows; row >= 1; --row)
     {

@@ -7,7 +7,7 @@
 #include <sortrace/sortrace.hpp>
 
 #include <cstdint>
-#include <cstdio>
+#include <format>
 #include <string>
 
 namespace sortrace::examples {
@@ -37,29 +37,22 @@ namespace sortrace::examples {
 // What an operation does, in one line.
 [[nodiscard]] inline std::string describe(const Operation<int>& op)
 {
-    char text[128];
     switch (op.type)
     {
         case OperationType::Compare:
-            std::snprintf(text, sizeof text, "Compare    [%d]=%d  vs  [%d]=%d", op.indexA, op.valueA, op.indexB, op.valueB);
-            break;
+            return std::format("Compare    [{}]={}  vs  [{}]={}", op.indexA, op.valueA, op.indexB, op.valueB);
         case OperationType::Swap:
-            std::snprintf(text, sizeof text, "Swap       [%d] <-> [%d]   (%d and %d)", op.indexA, op.indexB, op.valueA, op.valueB);
-            break;
+            return std::format("Swap       [{}] <-> [{}]   ({} and {})", op.indexA, op.indexB, op.valueA, op.valueB);
         case OperationType::Overwrite:
-            std::snprintf(text, sizeof text, "Overwrite  [%d] = %d   (was %d)", op.indexA, op.valueA, op.valueB);
-            break;
+            return std::format("Overwrite  [{}] = {}   (was {})", op.indexA, op.valueA, op.valueB);
         case OperationType::MarkSet:
-            std::snprintf(text, sizeof text, "MarkSet    %s -> [%d]", markName(op.mark).c_str(), op.indexA);
-            break;
+            return std::format("MarkSet    {} -> [{}]", markName(op.mark), op.indexA);
         case OperationType::MarkClear:
-            std::snprintf(text, sizeof text, "MarkClear  %s", markName(op.mark).c_str());
-            break;
+            return "MarkClear  " + markName(op.mark);
         case OperationType::Sorted:
-            std::snprintf(text, sizeof text, "Sorted     the run is over");
-            break;
+            return "Sorted     the run is over";
     }
-    return text;
+    return "Unknown operation";
 }
 
 } // namespace sortrace::examples

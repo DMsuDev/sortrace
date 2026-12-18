@@ -13,6 +13,7 @@
 #include <array>
 #include <cstddef>
 #include <string>
+#include <string_view>
 
 namespace sortrace::examples {
 
@@ -24,12 +25,13 @@ inline constexpr std::array<int, 8> kHeatPalette = { 17, 21, 33, 45, 48, 118, 21
     constexpr std::string_view ramp = " .:-=+*#%@";
 
     const auto data = playback.getData();
-    const int  top  = *std::ranges::max_element(data);
+    const int  top  = std::max(1, data.empty() ? 1 : *std::ranges::max_element(data));
 
     std::string out = "  ";
     for (const int value : data)
     {
-        const std::size_t level = static_cast<std::size_t>((value - 1) * 7 / std::max(top - 1, 1));
+        // Clamped, so values of zero or below still pick a colour inside the palette.
+        const std::size_t level = static_cast<std::size_t>(std::clamp((value - 1) * 7 / std::max(top - 1, 1), 0, 7));
         if (color)
             out += "\x1b[48;5;" + std::to_string(kHeatPalette[level]) + "m  " + ansi::reset;
         else

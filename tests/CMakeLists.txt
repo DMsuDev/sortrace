@@ -57,6 +57,7 @@ target_link_libraries(sortrace_tests
     GTest::gtest
     GTest::gtest_main
 )
+target_include_directories(sortrace_tests PRIVATE "${PROJECT_SOURCE_DIR}/examples") # views_test.cpp
 sortrace_enable_warnings(sortrace_tests)
 
 # ------------------------------------------------------------------------------
