@@ -183,9 +183,18 @@ bool execute(App& app, const std::string& line)
     {
         long long value = 0;
         if (rest.empty())
+        {
             app.seed = std::random_device{}();
+        }
         else if (parseInt(rest, value))
+        {
             app.seed = static_cast<std::uint32_t>(value);
+        }
+        else
+        {
+            std::printf("  new [seed]: the seed must be a number.\n");
+            return true;
+        }
         app.regenerate();
         printStatus(app);
     }

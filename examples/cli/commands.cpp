@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <format>
 #include <iostream>
 #include <sstream>
 #include <thread>
@@ -47,10 +48,18 @@ void cmdCompare(const App& app)
 
     struct Row { std::string name; Statistics stats; };
     std::vector<Row> rows;
-    for (const AlgorithmType type : getAvailableAlgorithms())
+    try
     {
-        auto recording = record<int>(type, app.data, app.less());
-        rows.push_back({ recording.algorithm, recording.statistics });
+        for (const AlgorithmType type : getAvailableAlgorithms())
+        {
+            auto recording = record<int>(type, app.data, app.less());
+            rows.push_back({ recording.algorithm, recording.statistics });
+        }
+    }
+    catch (const std::exception& e) // Only a buggy algorithm gets here; expected failures are values.
+    {
+        std::printf("  The algorithm threw: %s\n", e.what());
+        return;
     }
 
     const auto best = [&](auto member) {
@@ -64,9 +73,8 @@ void cmdCompare(const App& app)
     const std::uint64_t bestOps      = best(&Statistics::operationCount);
 
     const auto cellText = [&](std::uint64_t value, std::uint64_t lowest) {
-        char text[40];
-        std::snprintf(text, sizeof text, "%11s%s", thousands(value).c_str(), value == lowest ? "*" : " ");
-        return value == lowest ? app.paint(ansi::green, text) : std::string(text);
+        const std::string text = std::format("{:>11}{}", thousands(value), value == lowest ? "*" : " ");
+        return value == lowest ? app.paint(ansi::green, text) : text;
     };
 
     std::printf("\n  Every algorithm on the same %d values (seed %u). * = fewest.\n\n", app.size, app.seed);
@@ -426,4 +434,3 @@ void cmdTour(const App& current)
 }
 
 } // namespace sortrace::examples::cli
-
