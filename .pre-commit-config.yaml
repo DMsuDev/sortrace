@@ -38,7 +38,7 @@ default_language_version:
 
 # ============================================================================
 # GLOBAL EXCLUDES: Never touch vendored, generated, or build artifacts.
-# Paths excluded from ALL hooks unless overridden by individual hook config
+# Paths excluded from ALL hooks. A hook can exclude more, but cannot re-include these.
 # ============================================================================
 exclude: |
   (?x)^(
@@ -113,7 +113,6 @@ repos:
       - id: mixed-line-ending
         args: [--fix=lf]
         exclude: \.bat$      # .bat files MUST keep CRLF
-        always_run: true
 
       # Catch files that look like private keys
       - id: detect-private-key
@@ -150,7 +149,7 @@ repos:
           - --skip=*.lock,*.json,*.es.md,build,_deps
           - --ignore-words-list=nd,ot,te,ThirdParty,SEH,emrun,emsdk
         types_or: [markdown, text, c, c++]
-        files: ^(apps/.*|libs/.*|tests/.*|cmake/.*|scripts/.*|docs/.*|CHANGELOG\.md|README(\..+)?\.md)$
+        files: ^(include/|examples/|tests/|docs/|(README|AGENTS|CHANGELOG)\.md$)
 
   # ==========================================================================
   # CI/CD & Security Validation
