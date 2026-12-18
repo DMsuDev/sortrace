@@ -105,7 +105,7 @@ static_assert(registryMatchesEnum(), "kAlgorithms must list every AlgorithmType,
     for (const auto& info : kAlgorithms)
     {
         const std::string full = normalize(info.meta.name);
-        const std::string shortName = full.substr(0, full.size() - 4); // drops "sort"
+        const std::string_view shortName = std::string_view(full).substr(0, full.size() - 4); // drops "sort"
         if (wanted == full || wanted == shortName)
             return info.type;
     }
