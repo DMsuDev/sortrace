@@ -17,6 +17,8 @@ public:
     explicit ShellSort(Less<T> less) : GeneratorSort<T>(find(AlgorithmType::ShellSort)->meta, std::move(less)) {}
 
 protected:
+    bool usesAux() const override { return false; }
+
     StepGenerator<T> run() override
     {
         using S = Step<T>;

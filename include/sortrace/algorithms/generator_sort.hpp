@@ -7,6 +7,7 @@
 #include "sortrace/algorithms/registry.hpp"
 #include "sortrace/algorithms/generator.hpp"
 
+#include <format>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -38,7 +39,10 @@ public:
     void load(std::span<const T> data) final
     {
         m_Data.assign(data.begin(), data.end());
-        m_Aux.assign(data.begin(), data.end());
+        if (usesAux())
+            m_Aux.assign(data.begin(), data.end());
+        else
+            m_Aux.clear();
         m_Finished  = false;
         m_Generator = run(); // Lazy: nothing executes until the first step().
     }
@@ -76,8 +80,11 @@ public:
     [[nodiscard]] std::string_view getDescription() const final { return m_Meta.description; }
 
 protected:
-    /// The algorithm itself. m_Aux is scratch space, initially a copy of m_Data.
+    /// The algorithm itself. m_Aux is scratch space, initially a copy of m_Data (empty when usesAux() returns false).
     virtual StepGenerator<T> run() = 0;
+
+    /// Return false if run() never reads m_Aux, so load() skips copying the data into it.
+    [[nodiscard]] virtual bool usesAux() const { return true; }
 
     [[nodiscard]] bool less(const T& a, const T& b) const { return m_Less(a, b); }
 
@@ -88,8 +95,7 @@ private:
     static void requireInRange(std::size_t index, std::size_t size, const char* which)
     {
         if (index >= size)
-            throw std::out_of_range(std::string("GeneratorSort: step index ") + which + " = " + std::to_string(index) +
-                                    " is out of range (size " + std::to_string(size) + ")");
+            throw std::out_of_range(std::format("GeneratorSort: step index {} = {} is out of range (size {})", which, index, size));
     }
 
     void validate(const Step<T>& s) const

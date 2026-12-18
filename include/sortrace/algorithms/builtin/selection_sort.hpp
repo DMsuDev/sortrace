@@ -17,6 +17,8 @@ public:
     explicit SelectionSort(Less<T> less) : GeneratorSort<T>(find(AlgorithmType::SelectionSort)->meta, std::move(less)) {}
 
 protected:
+    bool usesAux() const override { return false; }
+
     StepGenerator<T> run() override
     {
         using S = Step<T>;

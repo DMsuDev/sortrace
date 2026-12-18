@@ -18,6 +18,8 @@ public:
     explicit QuickSort(Less<T> less) : GeneratorSort<T>(find(AlgorithmType::QuickSort)->meta, std::move(less)) {}
 
 protected:
+    bool usesAux() const override { return false; }
+
     StepGenerator<T> run() override
     {
         using S = Step<T>;

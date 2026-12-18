@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <functional>
 #include <map>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -33,6 +34,22 @@ std::string paramName(const ::testing::TestParamInfo<AlgorithmType>& info)
 }
 
 class AlgorithmTest : public ::testing::TestWithParam<AlgorithmType> {};
+
+// Reads m_Aux on its first step, to check what load() put there.
+class DefaultAuxProbe : public GeneratorSort<int>
+{
+public:
+    DefaultAuxProbe() : GeneratorSort<int>({ "Aux Probe", "O(1)", "Test only." }, defaultLess<int>()) {}
+
+protected:
+    StepGenerator<int> run() override { co_yield Step<int>::compareAux(0, 1); }
+};
+
+class NoAuxProbe final : public DefaultAuxProbe
+{
+protected:
+    bool usesAux() const override { return false; }
+};
 
 } // namespace
 
@@ -192,4 +209,21 @@ TEST(AlgorithmRegistry, EveryTypeCreatesItsAlgorithmAndParsesByName)
     EXPECT_EQ(parseAlgorithm("HEAP"), AlgorithmType::HeapSort);
     EXPECT_FALSE(parseAlgorithm("bogo").has_value());
     EXPECT_EQ(make<int>(AlgorithmType::Count), nullptr);
+}
+
+TEST(GeneratorSort, AuxStartsAsACopyByDefault)
+{
+    DefaultAuxProbe probe;
+    const auto recording = record<int>(probe, std::vector<int>{ 2, 1 });
+
+    ASSERT_EQ(recording.operations.size(), 2u);
+    EXPECT_EQ(recording.operations[0].type, OperationType::Compare);
+    EXPECT_EQ(recording.operations[0].valueA, 2);
+    EXPECT_EQ(recording.operations[0].valueB, 1);
+}
+
+TEST(GeneratorSort, AuxIsEmptyWhenTheAlgorithmOptsOut)
+{
+    NoAuxProbe probe;
+    EXPECT_THROW((void)record<int>(probe, std::vector<int>{ 2, 1 }), std::out_of_range);
 }

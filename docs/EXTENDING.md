@@ -135,7 +135,7 @@ The algorithm is now available through `getAvailableAlgorithms()` and `parseAlgo
 | `S::mark(id, i)`      |        No         | Sets or moves a mark to an element. See [Marks](MARKS.md#emitting-marks-from-an-algorithm). |
 | `S::clearMark(id)`    |        No         | Removes a mark.                                                                             |
 
-Merge-style algorithms often need to write values back from scratch space. `m_Aux` starts as a copy of `m_Data`; you can update it with ordinary C++, then record writes to `m_Data` with `overwrite`. Changes to `m_Aux` are not recorded as playback steps.
+Merge-style algorithms often need to write values back from scratch space. `m_Aux` starts as a copy of `m_Data`; you can update it with ordinary C++, then record writes to `m_Data` with `overwrite`. Changes to `m_Aux` are not recorded as playback steps. If your algorithm never reads `m_Aux`, override `usesAux()` to return `false` and `load()` skips that copy.
 
 ## Test an algorithm
 
