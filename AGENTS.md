@@ -1,0 +1,70 @@
+# AGENTS.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Sortrace is a header-only C++23 library that records a sorting algorithm once as a list of operations and replays it forwards or backwards. It needs CMake 3.23+ and GCC 13, Clang 17 or MSVC 19.36 or newer. It is in beta.
+
+## Commands
+
+```bash
+# Configure as CI does: warnings are errors
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSORTRACE_STRICT_WARNINGS=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure -j 8
+
+# One test or group: CTest regex, or a GoogleTest filter on the binary
+ctest --test-dir build -C Release -R "Session\."
+./build/bin/sortrace_tests --gtest_filter='*QuickSort*'
+```
+
+With a multi-config generator (Visual Studio) the binaries are in `build/bin/Release/`. GoogleTest is taken from the system, or fetched at configure time. No linter or formatter is configured.
+
+`build/bin/sortrace_cli` is the interactive demo (`tour`, `help`). The single-idea examples are in `build/bin/basic/`.
+
+CI (GCC 13 on Ubuntu, MSVC on Windows) also runs every basic example except `playback_animate`, so a change that breaks an example fails the build. Code must compile cleanly on both compilers under `-Wconversion -Wsign-conversion` and `/W4`.
+
+## Architecture
+
+Computing a sort and showing it are separate. The algorithm never runs during playback.
+
+1. An **algorithm** (`algorithms/builtin/`) derives from `GeneratorSort<T>` and is a coroutine that only describes what it wants: `co_yield Step<T>::swap(i, j)`.
+2. **`GeneratorSort`** bounds-checks each step and applies it through the **`Recorder`**, which edits the buffer, counts statistics and returns an `Operation`. It emits the final `Sorted` itself.
+3. Operations, initial data and statistics form a **`Recording<T>`**, a passive value shared as `shared_ptr<const Recording<T>>`.
+4. **`Playback<T>`** replays it over its own copy of the data. It validates every index once in `load()`, so stepping does no checks.
+
+There are two ways to execute: `record()` runs to completion and throws on failure; `Session<T>` computes in time slices for UI loops and returns `std::expected`. `include/sortrace/sortrace.hpp` is the umbrella header, so a new public header goes there too.
+
+The library has no globals for run state, never renders, and logs only through a `LogSink` the caller sets. Expected failures are `std::expected` values.
+
+## Rules that replay depends on
+
+- An algorithm changes `m_Data` only through yielded steps. A direct write makes replay wrong.
+- Yield `compare` (or `compareAux` for `m_Aux`) before each comparison that drives a decision, or statistics undercount. Compare with `this->less(a, b)`, not `<`, to respect the caller's comparator.
+- Do not recurse across `co_yield`; use an explicit stack, as `quick_sort.hpp` does.
+- Clear marks when they stop applying; nothing clears them at the end. A mark follows its element through swaps and stays at its index on overwrite.
+- A new or changed operation type has to agree across `Recorder`, `Playback` (forward, backward, `isValid`, settled timeline) and the statistics table in `docs/ARCHITECTURE.md`.
+
+## Adding an algorithm
+
+Write the header in `algorithms/builtin/`, add the enumerator before `Count` in `registry.hpp` with a matching `kAlgorithms` entry in the same order, then add the include and `case` in `factory.hpp`. The parameterized tests in `tests/algorithms_test.cpp` then cover it automatically. `parseAlgorithm()` assumes every name ends in "Sort". The full walkthrough is in `docs/EXTENDING.md`.
+
+`tests/` and `examples/basic/` are globbed by CMake, so new `.cpp` files there need no build changes.
+
+## Documentation
+
+The guides in `docs/` (install, architecture, marks, extending) and `README.md` describe behaviour in detail, including code snippets and tables. Update them when public behaviour changes. Images come in `-light` and `-dark` pairs selected with `<picture>`; change both.
+
+- **Punctuation:** Avoid em dashes (`—`) and en dashes (`–`) in prose. Use commas, parentheses, or split complex sentences with periods for better readability.
+- **Code & Technical Integrity:** Never alter C++ code blocks, identifiers, or Doxygen tags (`@brief`, `@param`, `@return`, etc.) when editing prose, unless explicitly requested or required to fix a discrepancy with the actual codebase.
+
+## Claude Code Skills
+
+When working on this repository, use the following skills:
+
+- **For documentation files** (`docs/` and `.md` files): Always invoke `/humanizer:humanizer` before publishing or committing. This keeps prose natural and removes AI patterns.
+- **For source code** (`.cpp`, `.hpp`, `.in`, CMakeLists.txt): Use superpowers skills such as `/superpowers:systematic-debugging`, `/superpowers:test-driven-development`, or `/superpowers:verification-before-completion` before making changes to ensure correctness and quality.
+- **For planning**: Use `/superpowers:brainstorming` or `/superpowers:writing-plans` when designing implementation approaches.
+
+## Control de Versiones (Git)
+
+- **Prohibido hacer commits:** Nunca ejecutes `git commit`, `git push` ni modifiques el historial de Git. Deja todos los cambios en el área de trabajo (*working directory*) para que yo los revise y confirme manualmente.
