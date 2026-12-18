@@ -62,6 +62,11 @@ TEST(Playback, LoadRejectsBadRecordingsAndKeepsThePreviousOne)
     bad->operations.back() = { OperationType::MarkSet, 3, -1, 0, 0, MarkRole::Pivot };
     EXPECT_EQ(playback.load(bad).error(), PlaybackError::InvalidOperation);
 
+    bad->operations.back() = { static_cast<OperationType>(99), -1, -1, 0, 0, {} };
+    const auto unknown = playback.load(bad);
+    ASSERT_FALSE(unknown.has_value());
+    EXPECT_EQ(unknown.error(), PlaybackError::InvalidOperation);
+
     EXPECT_EQ(playback.getTotalOperations(), 3u); // still the first recording
 }
 

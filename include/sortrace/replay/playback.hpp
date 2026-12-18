@@ -19,7 +19,7 @@ namespace sortrace {
 enum class PlaybackError
 {
     EmptyRecording,   // No recording, or it has no operations.
-    InvalidOperation  // An operation uses an index outside the data.
+    InvalidOperation  // An operation has an unknown type or an index outside the data.
 };
 
 /// Replays a Recording over its own copy of the data, forward and backward. The recording is shared,
@@ -52,7 +52,7 @@ public:
         {
             if (!isValid(recording->operations[i], size))
             {
-                m_Logger.log(LogLevel::Error, "Playback: rejected recording, operation {} of {} uses an index outside the {} elements",
+                m_Logger.log(LogLevel::Error, "Playback: rejected recording, operation {} of {} is invalid for the {} elements",
                              i, recording->operations.size(), size);
                 return std::unexpected(PlaybackError::InvalidOperation);
             }
@@ -243,7 +243,7 @@ private:
             case OperationType::MarkClear:
             case OperationType::Sorted:    return true; // Never touch the data.
         }
-        return true;
+        return false; // Unknown type: a malformed recording.
     }
 
     void reset()
