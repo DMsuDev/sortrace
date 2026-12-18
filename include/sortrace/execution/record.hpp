@@ -33,14 +33,14 @@ namespace sortrace {
 template <SortableValue T>
 [[nodiscard]] Recording<T> record(SortAlgorithm<T>& algorithm, std::span<const T> data)
 {
-    const auto t0 = std::chrono::steady_clock::now();
-
     Recording<T> recording;
     recording.algorithm = std::string(algorithm.getName());
     recording.initial.assign(data.begin(), data.end());
 
     Recorder<T> recorder(recording.statistics);
     algorithm.load(data);
+
+    const auto t0 = std::chrono::steady_clock::now(); // Starts after load(), as in Session, so the data copies are not counted.
     while (auto op = algorithm.step(recorder))
         recording.operations.push_back(std::move(*op));
 
