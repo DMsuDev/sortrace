@@ -55,16 +55,14 @@ Write the header in `algorithms/builtin/`, add the enumerator before `Count` in 
 The guides in `docs/` (install, architecture, marks, extending) and `README.md` describe behaviour in detail, including code snippets and tables. Update them when public behaviour changes. Images come in `-light` and `-dark` pairs selected with `<picture>`; change both.
 
 - **Punctuation:** Avoid em dashes (`—`) and en dashes (`–`) in prose. Use commas, parentheses, or split complex sentences with periods for better readability.
-- **Code & Technical Integrity:** Never alter C++ code blocks, identifiers, or Doxygen tags (`@brief`, `@param`, `@return`, etc.) when editing prose, unless explicitly requested or required to fix a discrepancy with the actual codebase.
+- **Code & Technical Integrity:** Never alter C++ code blocks, identifiers, inline HTML layouts, or Doxygen tags (`@brief`, `@param`, `@return`, etc.) when editing prose, unless explicitly requested or required to fix a discrepancy with the actual codebase.
 
-## Claude Code Skills
+## Workflow and skills (mandatory)
 
-When working on this repository, use the following skills:
+Every code or documentation task in this repository goes through these phases.
 
-- **For documentation files** (`docs/` and `.md` files): Always invoke `/humanizer:humanizer` before publishing or committing. This keeps prose natural and removes AI patterns.
-- **For source code** (`.cpp`, `.hpp`, `.in`, CMakeLists.txt): Use superpowers skills such as `/superpowers:systematic-debugging`, `/superpowers:test-driven-development`, or `/superpowers:verification-before-completion` before making changes to ensure correctness and quality.
-- **For planning**: Use `/superpowers:brainstorming` or `/superpowers:writing-plans` when designing implementation approaches.
-
-## Control de Versiones (Git)
-
-- **Prohibido hacer commits:** Nunca ejecutes `git commit`, `git push` ni modifiques el historial de Git. Deja todos los cambios en el área de trabajo (*working directory*) para que yo los revise y confirme manualmente.
+1. **Plan.** For open-ended improvements or architectural changes, start with `superpowers:brainstorming` and agree on the approach. Before changing any C++ source or header, break the work into small, verifiable steps with `superpowers:writing-plans`, and wait for the plan to be approved before writing code.
+2. **Implement.** Refactor internal code in `include/` or `src/` with `ponytail` in `lite` mode. Use `superpowers:test-driven-development` for new behaviour and `superpowers:systematic-debugging` when something fails. Keep public signatures, template parameters and return types as they are, along with `std::expected` error checks, edge-case guards and comments that explain why a choice was made. Ask before removing a public symbol that looks unused.
+3. **Document.** Run `humanizer:humanizer` on every Markdown file (`README.md`, `docs/`) or Doxygen comment you edit, and follow the rules in [Documentation](#documentation).
+4. **Verify.** Before calling a code task done, run `superpowers:verification-before-completion`: build with `-DSORTRACE_STRICT_WARNINGS=ON`, run the full test suite (see [Commands](#commands)) and show the real output.
+5. **Git.** Never run `git commit` or `git push` unless the user asks for it. Leave every change in the working tree for manual review.
