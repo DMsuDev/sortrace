@@ -181,7 +181,10 @@ void drawHeatmap(const sortrace::Playback<double>& playback, Colormap map)
         paintCell(i % width, i / width, map(data[i]));
 
     for (const auto& [id, index] : playback.getMarks())
-        outlineCell(index % width, index / width, colorFor(id.role));
+    {
+        const auto slot = static_cast<std::size_t>(index);
+        outlineCell(slot % width, slot / width, colorFor(id.role));
+    }
 
     if (const auto* op = playback.getCurrentOperation(); op && op->type == sortrace::OperationType::Swap)
         flashCell(op->indexA), flashCell(op->indexB);
