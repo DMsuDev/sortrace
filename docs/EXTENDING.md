@@ -1,17 +1,31 @@
+<p align="center">
+  <a href="../README.md">Home</a> •
+  <a href="INSTALL.md">Installation</a> •
+  <a href="ARCHITECTURE.md">Architecture</a> •
+  <a href="MARKS.md">Marks</a> •
+  <b>Extending</b>
+</p>
+
 # Extending Sortrace
 
 There are two ways to build on Sortrace: add a sorting algorithm, or render a playback in your application. This guide covers both. How recordings work is in [Architecture](ARCHITECTURE.md), and the optional annotations algorithms can emit are in [Marks](MARKS.md).
 
-- [Extending Sortrace](#extending-sortrace)
-  - [Add a sorting algorithm](#add-a-sorting-algorithm)
-    - [1. Write the algorithm](#1-write-the-algorithm)
-    - [2. Register it](#2-register-it)
-    - [3. Create it](#3-create-it)
-  - [Rules for algorithms](#rules-for-algorithms)
-    - [Available steps](#available-steps)
-  - [Test an algorithm](#test-an-algorithm)
-  - [Troubleshooting](#troubleshooting)
-  - [Create a visualization](#create-a-visualization)
+## Table of Contents
+
+- [Add a sorting algorithm](#add-a-sorting-algorithm)
+  - [1. Write the algorithm](#1-write-the-algorithm)
+  - [2. Register it](#2-register-it)
+  - [3. Create it](#3-create-it)
+- [Rules for algorithms](#rules-for-algorithms)
+  - [Available steps](#available-steps)
+- [Test an algorithm](#test-an-algorithm)
+- [Troubleshooting](#troubleshooting)
+- [Create a visualization](#create-a-visualization)
+
+| Your goal               | Start here                                          | Library changes |
+| :---------------------- | :-------------------------------------------------- | :-------------: |
+| A new sorting algorithm | [Add a sorting algorithm](#add-a-sorting-algorithm) |       Yes       |
+| A new way to show a run | [Create a visualization](#create-a-visualization)   |       No        |
 
 ## Add a sorting algorithm
 
@@ -99,6 +113,9 @@ The algorithm is now available through `getAvailableAlgorithms()` and `parseAlgo
 
 ## Rules for algorithms
 
+> [!IMPORTANT]
+> Every change to `m_Data` must go through a yielded step, or replay will be wrong.
+
 1. **Change `m_Data` only through yielded steps.** Reading is fine; writing directly bypasses recording and makes replay incorrect.
 2. **Yield a `compare` before each comparison that affects a decision.** Otherwise the [statistics](ARCHITECTURE.md#statistics) undercount comparisons.
 3. **A yielded step is applied before the coroutine resumes.** After a `co_yield` returns, `m_Data` reflects that step.
@@ -177,3 +194,11 @@ void drawHeatmap(const sortrace::Playback<double>& playback, Colormap map)
 - For custom value types, use `Recording<MyStruct>` with a `Less<MyStruct>` comparator, then map values to whatever suits your renderer.
 
 Runnable renderers live in the [examples](../examples/README.md): bars, a heatmap, and both drawn from one shared recording.
+
+---
+
+<div align="center">
+
+[← Marks](MARKS.md) &nbsp;•&nbsp; [Home](../README.md)
+
+</div>

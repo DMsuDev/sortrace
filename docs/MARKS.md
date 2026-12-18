@@ -1,10 +1,19 @@
+<p align="center">
+  <a href="../README.md">Home</a> •
+  <a href="INSTALL.md">Installation</a> •
+  <a href="ARCHITECTURE.md">Architecture</a> •
+  <b>Marks</b> •
+  <a href="EXTENDING.md">Extending</a>
+</p>
+
 # Marks
 
-_Name an element. Follow it through the run._
+A **mark** is an optional label that an algorithm attaches to an element while that element means something: the pivot of a partition, the smallest value found so far, the end of a range. Marks never change the data or the sort. They let a renderer show which elements the algorithm is paying attention to.
 
-A **mark** is an optional label that an algorithm attaches to an element while that element means something: the pivot of a partition, the smallest value found so far, the end of a range. Marks never change the data or the sort. They exist so a renderer can answer one question: _"which elements is the algorithm paying attention to right now?"_
+## Table of Contents
 
 - [Marks](#marks)
+  - [Table of Contents](#table-of-contents)
   - [The idea in 60 seconds](#the-idea-in-60-seconds)
   - [Anatomy of a mark](#anatomy-of-a-mark)
     - [Roles](#roles)
@@ -31,7 +40,7 @@ for (const auto& [id, index] : playback.getMarks())   // 3. the renderer reads w
     highlight(index, styleFor(id));
 ```
 
-That is the whole contract. The library **records** marks and keeps them correct while you step forward and backward. It never decides what they look like.
+The library **records** marks and keeps them correct while you step forward and backward. It never decides what they look like.
 
 > [!NOTE]
 > Marks are entirely optional. An algorithm may emit none, and a renderer may ignore every one it receives.
@@ -56,9 +65,9 @@ struct MarkId
 | :-------- | :------------------------------------------- | :------------------------------ |
 | `Pivot`   | The element a partition is built around.     | Quick Sort                      |
 | `Minimum` | The smallest element found so far.           | Selection Sort                  |
-| `Root`    | A heap root being sifted.                    | —                               |
-| `Active`  | The element currently being worked on.       | —                               |
-| `Custom`  | Anything you define, told apart by a number. | —                               |
+| `Root`    | A heap root being sifted.                    | None                            |
+| `Active`  | The element currently being worked on.       | None                            |
+| `Custom`  | Anything you define, told apart by a number. | None                            |
 
 > [!IMPORTANT]
 > The names describe _intent_, not behavior. `Pivot` does not make an algorithm use a pivot, and an algorithm is free to use `Root` for something unrelated to heaps. Treat roles as a shared vocabulary between an algorithm and its renderer.
@@ -80,9 +89,12 @@ Custom numbers never collide with built-in roles, and different roles never coll
 
 A mark exists from the moment its `MarkSet` operation is applied until a `MarkClear` for the same id is applied.
 
-<div align="center">
-  <img src="images/marks.svg" alt="Pivot mark lifecycle: set, compare, swap, reassign and clear" width="90%">
-</div>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/marks-dark.svg">
+    <img src="images/marks-light.svg" alt="Life cycle of the pivot mark" width="95%">
+  </picture>
+</p>
 
 Stepping **backward** replays this in reverse: each mark returns to exactly where it was before the operation being undone.
 
@@ -187,7 +199,7 @@ Color colorFor(sortrace::MarkId id)
 > [!NOTE]
 > A renderer should expect ids it has never seen. Falling back to a neutral style, or ignoring the mark, keeps it compatible with algorithms written by others.
 
-Custom ids let you show two things of the same kind (both ends of a range, two pointers), explain an algorithm in its own terms, and share one vocabulary across your app for colors, labels or sounds, all without adding an enum value or editing the library.
+Custom ids let you show two things of the same kind (both ends of a range, two pointers) and explain an algorithm in its own terms. Your app can use the same ids to pick colors, labels or sounds. None of this needs a new enum value or a change to the library.
 
 ## Reading marks in a renderer
 
@@ -258,4 +270,8 @@ Marks cost one operation each: they add to `operationCount` and to nothing else,
 
 ---
 
-See also: [Extending](EXTENDING.md) to add algorithms and renderers, and [Architecture](ARCHITECTURE.md) for how recordings and playbacks fit together.
+<div align="center">
+
+[← Architecture](ARCHITECTURE.md) &nbsp;•&nbsp; [Home](../README.md) &nbsp;•&nbsp; [Extending →](EXTENDING.md)
+
+</div>

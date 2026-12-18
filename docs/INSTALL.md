@@ -1,14 +1,26 @@
+<p align="center">
+  <a href="../README.md">Home</a> •
+  <b>Installation</b> •
+  <a href="ARCHITECTURE.md">Architecture</a> •
+  <a href="MARKS.md">Marks</a> •
+  <a href="EXTENDING.md">Extending</a>
+</p>
+
 # Installation
 
 Sortrace is header-only: there is nothing to compile to use it. All you need is a C++23 compiler and, for the CMake targets, CMake 3.23 or newer. Everything else on this page is for building the tests and examples.
 
+## Table of Contents
+
 - [Installation](#installation)
+  - [Table of Contents](#table-of-contents)
   - [Requirements](#requirements)
   - [Add Sortrace to your project](#add-sortrace-to-your-project)
     - [As a subdirectory](#as-a-subdirectory)
     - [With FetchContent](#with-fetchcontent)
     - [As an installed package](#as-an-installed-package)
     - [Without CMake](#without-cmake)
+  - [Check that it works](#check-that-it-works)
   - [Build the tests and examples](#build-the-tests-and-examples)
   - [CMake options](#cmake-options)
   - [Install the headers](#install-the-headers)
@@ -75,6 +87,28 @@ target_link_libraries(my_app PRIVATE sortrace::sortrace)
 
 Copy the `include/sortrace` folder into your project, add its parent directory to your include path, and compile with C++23 enabled (`-std=c++23` or `/std:c++latest`).
 
+## Check that it works
+
+```cpp
+#include <sortrace/sortrace.hpp>
+#include <iostream>
+#include <vector>
+
+int main()
+{
+    using namespace sortrace;
+
+    std::vector<int> data = { 5, 2, 9, 1, 7 };
+    Playback<int> playback;
+    if (!playback.load(record<int>(AlgorithmType::QuickSort, data)))
+        return 1;
+
+    while (playback.stepForward()) {}
+    for (int value : playback.getData())
+        std::cout << value << ' ';   // 1 2 5 7 9
+}
+```
+
 ## Build the tests and examples
 
 This is only needed to try the examples or to contribute.
@@ -131,4 +165,10 @@ cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/prefix
 | Coroutine errors (`<coroutine>`, `co_yield`)            | C++23 is not enabled. Use `-std=c++23` or `/std:c++latest`, or let CMake set it through the target. |
 | GoogleTest cannot be downloaded (offline or restricted) | Install GoogleTest on the system, or configure with `-DSORTRACE_BUILD_TESTS=OFF`.                   |
 
-Back to the [README](../README.md).
+---
+
+<div align="center">
+
+[Home](../README.md) &nbsp;•&nbsp; [Architecture →](ARCHITECTURE.md)
+
+</div>

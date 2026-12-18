@@ -1,8 +1,19 @@
+<p align="center">
+  <a href="../README.md">Home</a> •
+  <a href="INSTALL.md">Installation</a> •
+  <b>Architecture</b> •
+  <a href="MARKS.md">Marks</a> •
+  <a href="EXTENDING.md">Extending</a>
+</p>
+
 # Architecture
 
-Sortrace separates **computing** a sort from **showing** it. This page covers the pipeline, the two ways of running an algorithm, how statistics are counted, and the guarantees a recording gives its renderer.
+Sortrace separates computing a sort from showing it. This page covers the pipeline, the two ways of running an algorithm, how statistics are counted, and the guarantees a recording gives its renderer.
+
+## Table of Contents
 
 - [Architecture](#architecture)
+  - [Table of Contents](#table-of-contents)
   - [The pipeline](#the-pipeline)
   - [Operations](#operations)
   - [Marks](#marks)
@@ -14,9 +25,12 @@ Sortrace separates **computing** a sort from **showing** it. This page covers th
 
 ## The pipeline
 
-<div align="center">
-  <img src="images/pipeline.svg" alt="Algorithm, GeneratorSort, Recorder, Recording and Playback in sequence" width="95%">
-</div>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/pipeline-dark.svg">
+    <img src="images/pipeline-light.svg" alt="From algorithm to playback" width="95%">
+  </picture>
+</p>
 
 1. An **algorithm** is a coroutine that only _describes_ what it wants: `co_yield Step::swap(i, j)`.
 2. **GeneratorSort** validates the step and applies it through the **Recorder**.
@@ -28,17 +42,23 @@ The algorithm never runs while you watch. That is what makes stepping backward, 
 
 ## Operations
 
-<div align="center">
-  <img src="images/operations.svg" alt="Compare, Swap, Overwrite, MarkSet, MarkClear and Sorted drawn on an array" width="85%">
-</div>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/operations-dark.svg">
+    <img src="images/operations-light.svg" alt="The six operations" width="95%">
+  </picture>
+</p>
 
 An operation records one event in the run:
 
-- **`Compare`** reads two slots (`indexA`, `indexB`) and stores both values. It does not change the data.
-- **`Swap`** exchanges two slots and stores their values from before the exchange.
-- **`Overwrite`** writes a value to `indexA`; `valueA` is the new value and `valueB` is the value it replaced.
-- **`MarkSet`** points a mark at `indexA` and stores the value there. **`MarkClear`** removes that mark.
-- **`Sorted`** signals the end of the run.
+| Operation   | What it records                                            | Changes data? |
+| :---------- | :--------------------------------------------------------- | :-----------: |
+| `Compare`   | Slots `indexA` and `indexB`, with both values              |      No       |
+| `Swap`      | The two slots and their values before the exchange         |      Yes      |
+| `Overwrite` | New value `valueA` and replaced value `valueB` at `indexA` |      Yes      |
+| `MarkSet`   | A mark pointed at `indexA`, with the value there           |      No       |
+| `MarkClear` | The removal of that mark                                   |      No       |
+| `Sorted`    | The end of the run                                         |      No       |
 
 Fields that do not apply to an operation use `-1` for indices and a default value for values. Mark operations also carry a `MarkId`. Because operations retain the values they touch, playback can undo each one in O(1).
 
@@ -104,17 +124,17 @@ The Recorder counts as a byproduct of building each operation, so every algorith
 
 | Step                     | Comparisons | Swaps | Reads | Writes | Operations |
 | :----------------------- | :---------: | :---: | :---: | :----: | :--------: |
-| `compare` / `compareAux` |     +1      |   —   |  +2   |   —    |     +1     |
-| `swap`                   |      —      |  +1   |  +2   |   +2   |     +1     |
-| `overwrite`              |      —      |   —   |  +1   |   +1   |     +1     |
-| `mark` / `clearMark`     |      —      |   —   |   —   |   —    |     +1     |
+| `compare` / `compareAux` |     +1      |   0   |  +2   |   0    |     +1     |
+| `swap`                   |      0      |  +1   |  +2   |   +2   |     +1     |
+| `overwrite`              |      0      |   0   |  +1   |   +1   |     +1     |
+| `mark` / `clearMark`     |      0      |   0   |   0   |   0    |     +1     |
 
 Ordinary reads, writes to the auxiliary buffer and local computation are not counted, and early exits (such as stopping after a pass without swaps) change the totals. Compute time covers only the algorithm's stepping, never playback. Statistics are available while a `Session` is still running and are final once its recording is complete.
 
 ## Guarantees
 
 - **Replay is exact.** Playing a recording forward reproduces the algorithm's result; stepping all the way back restores the input.
-- **Statistics cannot lie.** The Recorder builds each operation from the real buffer and counts as a byproduct. Algorithms cannot hand-write operations.
+- **Statistics match the run.** The Recorder builds each operation from the real buffer and counts as a byproduct. Algorithms cannot hand-write operations.
 - **One `Sorted`, always last**, also for empty and one-element input.
 - **Indices are validated** at the boundary: when an algorithm yields a step, and again when a recording is loaded. Replaying needs no per-step checks.
 - **Settled means final.** `isSettled(slot)` is true only once no remaining operation changes that slot.
@@ -122,12 +142,12 @@ Ordinary reads, writes to the auxiliary buffer and local computation are not cou
 
 ## Errors and logging
 
-Expected failures are returned as values rather than thrown as exceptions:
+Expected failures are returned as `std::expected` values rather than thrown:
 
-- `Session::compute()` returns `std::expected<Progress, ComputeError>`.
-- `Playback::load()` returns `std::expected<void, PlaybackError>`.
-
-`ComputeError` can be `NoAlgorithm`, `NoData`, `TooLargeForBlocking` or `AlgorithmThrew`. `PlaybackError` can be `EmptyRecording` or `InvalidOperation`.
+| Call                 | Error type      | Possible values                                                  |
+| :------------------- | :-------------- | :--------------------------------------------------------------- |
+| `Session::compute()` | `ComputeError`  | `NoAlgorithm`, `NoData`, `TooLargeForBlocking`, `AlgorithmThrew` |
+| `Playback::load()`   | `PlaybackError` | `EmptyRecording`, `InvalidOperation`                             |
 
 The library is **silent by default** and never asserts on missing setup. To see its diagnostics, give any `Session` or `Playback` a sink:
 
@@ -141,4 +161,8 @@ Messages are formatted only when a sink is set.
 
 ---
 
-Next: [Extending](EXTENDING.md) to add an algorithm or a renderer, or back to the [README](../README.md).
+<div align="center">
+
+[← Installation](INSTALL.md) &nbsp;•&nbsp; [Home](../README.md) &nbsp;•&nbsp; [Marks →](MARKS.md)
+
+</div>

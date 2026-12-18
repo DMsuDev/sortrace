@@ -1,79 +1,76 @@
 <p align="center">
-  <img src="docs/brand/sortrace-banner.svg" alt="sortrace banner" width="720" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/sortrace-iso-dark.svg">
+    <img src="docs/brand/sortrace-iso-light.svg" alt="Sortrace" width="70%">
+  </picture>
 </p>
 
-<div align="center">
+<p align="center">
+  <a href="https://github.com/DMsuDev/sortrace/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/DMsuDev/sortrace/ci.yml?style=flat-square&label=CI&labelColor=1b222e" alt="CI"></a>
+  <img src="https://img.shields.io/github/v/release/DMsuDev/sortrace?style=flat-square&label=Version&labelColor=1b222e&color=3f83f3" alt="Version">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-8b5cf6?style=flat-square&labelColor=1b222e" alt="License MIT"></a>
+</p>
 
-[![C++23](https://img.shields.io/badge/Language-C%2B%2B23-00599C?style=flat&logo=cplusplus&logoColor=white)](https://isocpp.org/)
-[![CMake](https://img.shields.io/badge/Build-CMake-064F8C?style=flat&logo=cmake&logoColor=white)](https://cmake.org/)
-[![CI](https://github.com/DMsuDev/sortrace/actions/workflows/ci.yml/badge.svg)](https://github.com/DMsuDev/sortrace/actions/workflows/ci.yml)
-![Header only](https://img.shields.io/badge/Header--only-yes-4fdcbf?style=flat)
-![Status](https://img.shields.io/badge/Status-beta-orange?style=flat)
-![Version](https://img.shields.io/github/v/release/DMsuDev/sortrace?label=Version&color=brightgreen&style=flat)
-[![License MIT](https://img.shields.io/badge/License-MIT-lightgrey?style=flat)](LICENSE)
+<p align="center">
+  <a href="#overview">Overview</a> •
+  <a href="#installation">Installation</a> •
+  <a href="#quick-start">Quick Start</a> •
+  <a href="#built-in-algorithms">Algorithms</a> •
+  <a href="#examples">Examples</a> •
+  <a href="#documentation">Documentation</a>
+</p>
 
-</div>
+## Overview
 
-[Installation](#installation)
-• [Quick Start](#quick-start)
-• [Algorithms](#built-in-algorithms)
-• [Examples](#examples)
-• [Documentation](#documentation)
+**Sortrace** records a sorting algorithm's run once, including every comparison, swap, write and mark. You can then replay that exact run forwards or backwards as many times as you like. The algorithm executes only while recording.
 
----
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%"><br><img src="docs/images/icon-trace.svg" width="44" alt=""><br><br><b>Full trace</b><br><sub>Comparisons, swaps, writes and marks are all captured.</sub><br><br></td>
+    <td align="center" valign="top" width="25%"><br><img src="docs/images/icon-reverse.svg" width="44" alt=""><br><br><b>Reversible</b><br><sub>Step backwards without running the algorithm again.</sub><br><br></td>
+    <td align="center" valign="top" width="25%"><br><img src="docs/images/icon-marks.svg" width="44" alt=""><br><br><b>Smart marks</b><br><sub>Pivots, minimums or your own follow elements through swaps.</sub><br><br></td>
+    <td align="center" valign="top" width="25%"><br><img src="docs/images/icon-header.svg" width="44" alt=""><br><br><b>Header-only</b><br><sub>Drop it into your C++23 project with CMake.</sub><br><br></td>
+  </tr>
+</table>
 
-**Sortrace** is a header-only C++23 library that records a sorting algorithm once and lets you replay that run, forwards or backwards, as many times as you like. Every comparison, swap, write and mark is captured in a standalone `Recording<T>` that holds everything needed to reproduce the run, so the algorithm never has to execute again.
+What you render with it is up to you: bars, a heatmap, a terminal view, sound, or JSON export. Statistics are counted the same way for every algorithm, and it works with `int`, `std::string` and your own types.
 
-<div align="center">
-  <img src="docs/images/views.svg" alt="The same recording drawn as bars, a heatmap and a circle" width="85%">
-  <p><em>One recording, many ways to explore it.</em></p>
-</div>
+<br>
 
-What you build on top is up to you: bars, a heatmap, a terminal display, sound effects or an export format. Sortrace captures and replays; it never decides how a run should look or sound.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/views-dark.svg">
+    <img src="docs/images/views-light.svg" alt="The same recording drawn as bars, a heatmap and a circle" width="90%">
+  </picture>
+</p>
 
-- **Reversible:** every operation keeps the values it touched, so playback runs backwards without re-running the algorithm.
-- **Marks:** named marks (pivot, minimum, or your own) follow elements through swaps in both directions. See [Marks](docs/MARKS.md).
-- **Consistent statistics:** comparisons, swaps, reads, writes and compute time are counted the same way for every algorithm.
-- **UI friendly:** a `Session` computes in approximate time slices and resumes where it stopped.
-- **Generic:** works with `int`, `std::string` and your own types. Errors are `std::expected` values, and logging goes through a callback.
+<p align="center"><em>One recording, many ways to explore it.</em></p>
 
 ## Installation
 
-Sortrace is header-only. It needs a C++23 compiler and CMake 3.23 or newer:
+You need a C++23 compiler and CMake 3.23 or newer. Sortrace is currently in beta.
 
 ```cmake
 add_subdirectory(third_party/sortrace)
 target_link_libraries(my_app PRIVATE sortrace::sortrace)
 ```
 
-`FetchContent`, `find_package`, plain headers, and building the tests and examples are covered in the [installation guide](docs/INSTALL.md).
+For `FetchContent`, `find_package`, plain headers, tests and examples, see the [installation guide](docs/INSTALL.md).
 
 ## Quick Start
 
-A Sortrace application has two phases: **record** a run, then **replay** it. Recording does not draw anything, and replaying does not sort anything. Choose between two execution modes to compute the recording:
-
-| Mode            | API                        | When to use it                                                                        |
-| :-------------- | :------------------------- | :------------------------------------------------------------------------------------ |
-| **Blocking**    | `record()`                 | Runs to completion in one call; useful for CLI tools and tests.                       |
-| **Incremental** | `Session::compute(budget)` | Resumes across calls with an approximate time budget; useful for UIs and comparisons. |
-
-Both produce a recording for playback. Incremental computation still runs on the calling thread, and a call can exceed its budget. See [Execution](docs/ARCHITECTURE.md#execution) for details.
-
-<details>
-<summary><strong>Blocking: record and replay a complete run</strong></summary>
-
-Run an algorithm once, then step through its recording whenever you need to render a frame:
+Sortrace works in two phases: **Record** runs the algorithm once and captures everything, then **Replay** steps through that recording without running the algorithm again.
 
 ```cpp
 #include <sortrace/sortrace.hpp>
 
 using namespace sortrace;
 
-// 1. Record: run an algorithm to completion over your data.
+// Record: run to completion
 std::vector<int> data = { 5, 2, 9, 1, 7 };
 auto recording = record<int>(AlgorithmType::QuickSort, data);
 
-// 2. Replay: step through it in any direction, whenever you want.
+// Replay: step through the recording
 Playback<int> playback;
 if (playback.load(std::move(recording))) {
     while (playback.stepForward()) {
@@ -82,12 +79,14 @@ if (playback.load(std::move(recording))) {
 }
 ```
 
-</details>
+`draw` stands for your renderer. Errors are reported as `std::expected` values, and logging goes through a callback you provide. [Architecture](docs/ARCHITECTURE.md#recording-and-playback) lists everything a renderer can read from a `Playback`.
 
 <details>
-<summary><strong>Incremental: compute in a UI</strong></summary>
+<summary><strong>Incremental execution inside a UI loop</strong></summary>
 
-Use a `Session` to spread sorting work across frames:
+<br>
+
+`record()` blocks until the run finishes. In a UI loop, use a `Session` instead: it spreads the work across frames, resuming where it stopped. It runs on the calling thread, and a call can exceed its time budget.
 
 ```cpp
 std::vector<int> data = { 5, 2, 9, 1, 7 };
@@ -111,53 +110,53 @@ else if (*progress == Progress::Complete)
 }
 ```
 
-`onComputeError` and `onPlaybackError` stand for your application's error reporting.
+`onComputeError` and `onPlaybackError` stand for your application's error reporting. See [Execution](docs/ARCHITECTURE.md#execution) for how the two modes differ.
 
 </details>
 
-<br>
-
-> Everything a renderer reads (data, marks, the next operation, settled slots) is listed in [Architecture](docs/ARCHITECTURE.md#recording-and-playback).
-
 ## Built-in algorithms
 
-Sortrace includes algorithms such as Bubble, Quick, Merge and Heap Sort. The complete list, with average complexity and descriptions, lives in the [algorithm registry](include/sortrace/algorithms/registry.hpp). All built-in algorithms run through the same test suite.
-
-Use `sortrace::algorithms()` to enumerate the registry in your application. You can also [add your own algorithms](docs/EXTENDING.md#add-a-sorting-algorithm).
+Bubble, Quick, Merge, Heap Sort and more. The [algorithm registry](include/sortrace/algorithms/registry.hpp) lists them all with their average complexity, and `sortrace::algorithms()` enumerates them at runtime. You can also [add your own](docs/EXTENDING.md#add-a-sorting-algorithm).
 
 ## Examples
 
-Everything runs in the terminal with just Sortrace and the standard library.
-
-**`sortrace_cli`** is an interactive tour: record an algorithm, replay it, step through it, run a `Session` and compare algorithms. Type `tour` for a guided walk-through or `help` to see every command.
+`sortrace_cli` is an interactive tour in the terminal. Type `tour` for a guided walk-through or `help` for every command.
 
 ```bash
 ./build/bin/sortrace_cli
 ```
 
-Eight smaller programs each focus on one idea: recording, sessions, playback, marks, shared views and JSON export. See the [examples guide](examples/README.md).
+Eight smaller [example programs](examples/README.md) each focus on one idea, from recording and marks to JSON export.
 
 ## Documentation
 
-- [Installation](docs/INSTALL.md): add Sortrace to a project, build the tests and examples, CMake options.
-- [Architecture](docs/ARCHITECTURE.md): the recording pipeline, execution modes, statistics and guarantees.
-- [Marks](docs/MARKS.md): tracking elements through a run.
-- [Extending](docs/EXTENDING.md): add an algorithm or build a renderer.
-- [Examples](examples/README.md): the interactive CLI and the small programs.
+| Guide                                | What you will find                                    |
+| :----------------------------------- | :---------------------------------------------------- |
+| [Installation](docs/INSTALL.md)      | Integration options, tests, examples and CMake flags. |
+| [Architecture](docs/ARCHITECTURE.md) | Recording pipeline, execution modes and guarantees.   |
+| [Marks](docs/MARKS.md)               | Tracking elements through a run.                      |
+| [Extending](docs/EXTENDING.md)       | Adding algorithms and building renderers.             |
 
 ## Contributing
 
-Contributions are always welcome! ❤️ Whether you are reporting bugs, fixing issues, adding algorithms or improving the documentation, your help is appreciated.
+Contributions are welcome! ❤️ For major changes or new features, please open an issue first. For pull requests:
 
-Before opening a pull request:
-
-- Keep pull requests focused: prefer small, atomic PRs that address a single feature or fix.
-- Add or update tests; every registered algorithm is covered by the shared suite automatically.
-- Ensure the project builds cleanly without new warnings (`-DSORTRACE_STRICT_WARNINGS=ON`).
-
-For major changes or new features, please open an issue first to discuss what you would like to change.
+- Keep them small and focused on a single feature or fix.
+- Add or update tests; registered algorithms are covered by the shared suite automatically.
+- Build without new warnings (`-DSORTRACE_STRICT_WARNINGS=ON`).
 
 ## License
 
-This project is licensed under the **MIT License**. <br>
-See the [LICENSE](LICENSE) file for details.
+Released under the [MIT License](LICENSE).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/footer-dark.svg">
+    <img src="docs/images/footer-light.svg" alt="Thanks for stopping by" width="38%">
+  </picture>
+</p>
+
+<p align="center">
+  If Sortrace is useful to you, a <a href="https://github.com/DMsuDev/sortrace">⭐ on the repository</a> helps others find it.<br><br>
+  <a href="#top">Back to top ↑</a>
+</p>
