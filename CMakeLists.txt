@@ -27,6 +27,9 @@ endif()
 add_library(sortrace INTERFACE)
 add_library(sortrace::sortrace ALIAS sortrace)
 
+# Before target_include_directories: it uses CMAKE_INSTALL_INCLUDEDIR.
+include(GNUInstallDirs)
+
 target_compile_features(sortrace INTERFACE cxx_std_23)
 target_include_directories(sortrace INTERFACE
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -47,7 +50,6 @@ endfunction()
 #  Install
 # ------------------------------------------------------------------------------
 if(PROJECT_IS_TOP_LEVEL)
-  include(GNUInstallDirs)
   include(CMakePackageConfigHelpers)
 
   install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
