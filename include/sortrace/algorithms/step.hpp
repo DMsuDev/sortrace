@@ -7,6 +7,7 @@
 #include "sortrace/core/mark.hpp"
 
 #include <cstddef>
+#include <utility>
 
 namespace sortrace {
 
@@ -25,27 +26,17 @@ struct Step
     MarkId      markId{};
 
     /// Compare data[i] with data[j]. No change.
-    static Step compare(std::size_t i, std::size_t j)    { return make(Kind::Compare, i, j); }
+    static Step compare(std::size_t i, std::size_t j)    { return { .kind = Kind::Compare, .a = i, .b = j }; }
     /// Compare aux[i] with aux[j] (merge-style algorithms). No change.
-    static Step compareAux(std::size_t i, std::size_t j) { Step s = make(Kind::Compare, i, j); s.aux = true; return s; }
+    static Step compareAux(std::size_t i, std::size_t j) { return { .kind = Kind::Compare, .a = i, .b = j, .aux = true }; }
     /// Swap data[i] and data[j].
-    static Step swap(std::size_t i, std::size_t j)       { return make(Kind::Swap, i, j); }
+    static Step swap(std::size_t i, std::size_t j)       { return { .kind = Kind::Swap, .a = i, .b = j }; }
     /// Write @p newValue into data[i].
-    static Step overwrite(std::size_t i, T newValue)     { Step s = make(Kind::Overwrite, i, 0); s.value = std::move(newValue); return s; }
+    static Step overwrite(std::size_t i, T newValue)     { return { .kind = Kind::Overwrite, .a = i, .value = std::move(newValue) }; }
     /// Point mark @p id at data[i]. The mark follows that element through swaps.
-    static Step mark(MarkId id, std::size_t i)           { Step s = make(Kind::Mark, i, 0); s.markId = id; return s; }
+    static Step mark(MarkId id, std::size_t i)           { return { .kind = Kind::Mark, .a = i, .markId = id }; }
     /// Remove mark @p id.
-    static Step clearMark(MarkId id)                     { Step s = make(Kind::ClearMark, 0, 0); s.markId = id; return s; }
-
-private:
-    static Step make(Kind kind, std::size_t a, std::size_t b)
-    {
-        Step s;
-        s.kind = kind;
-        s.a    = a;
-        s.b    = b;
-        return s;
-    }
+    static Step clearMark(MarkId id)                     { return { .kind = Kind::ClearMark, .markId = id }; }
 };
 
 } // namespace sortrace

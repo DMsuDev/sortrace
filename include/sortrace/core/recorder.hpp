@@ -8,6 +8,7 @@
 
 #include <cassert>
 #include <cstddef>
+#include <limits>
 #include <span>
 #include <utility>
 
@@ -40,13 +41,13 @@ public:
         assert(i < buffer.size() && j < buffer.size());
         ++m_Statistics.comparisons;
         m_Statistics.reads += 2;
-        return record({ OperationType::Compare, toIndex(i), toIndex(j), buffer[i], buffer[j], {} });
+        return record({ .type = OperationType::Compare, .indexA = toIndex(i), .indexB = toIndex(j), .valueA = buffer[i], .valueB = buffer[j] });
     }
 
     [[nodiscard]] Operation<T> swap(std::span<T> buffer, std::size_t i, std::size_t j)
     {
         assert(i < buffer.size() && j < buffer.size());
-        Operation<T> op{ OperationType::Swap, toIndex(i), toIndex(j), buffer[i], buffer[j], {} };
+        Operation<T> op{ .type = OperationType::Swap, .indexA = toIndex(i), .indexB = toIndex(j), .valueA = buffer[i], .valueB = buffer[j] };
         using std::swap;
         swap(buffer[i], buffer[j]);
         ++m_Statistics.swaps;
@@ -58,7 +59,7 @@ public:
     [[nodiscard]] Operation<T> overwrite(std::span<T> buffer, std::size_t index, T newValue)
     {
         assert(index < buffer.size());
-        Operation<T> op{ OperationType::Overwrite, toIndex(index), -1, newValue, buffer[index], {} };
+        Operation<T> op{ .type = OperationType::Overwrite, .indexA = toIndex(index), .valueA = newValue, .valueB = buffer[index] };
         buffer[index] = std::move(newValue);
         ++m_Statistics.reads;
         ++m_Statistics.writes;
@@ -68,18 +69,22 @@ public:
     [[nodiscard]] Operation<T> mark(std::span<const T> buffer, MarkId id, std::size_t index)
     {
         assert(index < buffer.size());
-        return record({ OperationType::MarkSet, toIndex(index), -1, buffer[index], {}, id });
+        return record({ .type = OperationType::MarkSet, .indexA = toIndex(index), .valueA = buffer[index], .mark = id });
     }
 
     [[nodiscard]] Operation<T> clearMark(MarkId id)
     {
-        return record({ OperationType::MarkClear, -1, -1, {}, {}, id });
+        return record({ .type = OperationType::MarkClear, .mark = id });
     }
 
-    [[nodiscard]] Operation<T> sorted() { return record({ OperationType::Sorted, -1, -1, {}, {}, {} }); }
+    [[nodiscard]] Operation<T> sorted() { return record({ .type = OperationType::Sorted }); }
 
 private:
-    static constexpr int toIndex(std::size_t index) noexcept { return static_cast<int>(index); }
+    static constexpr int toIndex(std::size_t index) noexcept
+    {
+        assert(index <= static_cast<std::size_t>(std::numeric_limits<int>::max())); // Operation stores int indices.
+        return static_cast<int>(index);
+    }
 
     Operation<T> record(Operation<T> op)
     {
