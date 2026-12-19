@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Sortrace is a header-only C++23 library that records a sorting algorithm once as a list of operations and replays it forwards or backwards. It needs CMake 3.23+ and GCC 13, Clang 17 or MSVC 19.36 or newer. It is in beta.
+Sortrace is a header-only C++23 library that records a sorting algorithm once as a list of operations and replays it forwards or backwards. It needs CMake 3.23+ and GCC 13, Clang 19 or MSVC 19.36 or newer. It is in beta.
 
 ## Commands
 
@@ -21,7 +21,7 @@ With a multi-config generator (Visual Studio) the binaries are in `build/bin/Rel
 
 `build/bin/sortrace_cli` is the interactive demo (`tour`, `help`). The single-idea examples are in `build/bin/basic/`.
 
-CI (GCC 13 on Ubuntu, MSVC on Windows) also runs every basic example except `playback_animate`, so a change that breaks an example fails the build. Code must compile cleanly on both compilers under `-Wconversion -Wsign-conversion` and `/W4`.
+CI (GCC 13 and Clang 19 on Ubuntu, MSVC on Windows) also runs every basic example except `playback_animate`, so a change that breaks an example fails the build. Code must compile cleanly on all three compilers under `-Wconversion -Wsign-conversion` and `/W4`.
 
 ## Architecture
 

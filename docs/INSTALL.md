@@ -37,7 +37,7 @@ Sortrace is header-only: there is nothing to compile to use it. All you need is 
 <details>
 <summary>Compiler support</summary>
 
-The library relies on three C++23-era features, so it needs a compiler and standard library that provide them: GCC 13 or newer, Clang 17 or newer, or MSVC 19.36 or newer (Visual Studio 2022 17.6).
+The library relies on three C++23-era features, so it needs a compiler and standard library that provide them: GCC 13 or newer, Clang 19 or newer, or MSVC 19.36 or newer (Visual Studio 2022 17.6). Clang 17 and 18 cannot use `std::expected` from GCC's standard library (libstdc++).
 
 </details>
 
