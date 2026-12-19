@@ -130,6 +130,12 @@ public:
                 clearOperations();
                 return fail(ComputeError::AlgorithmThrew);
             }
+            catch (...)
+            {
+                m_Logger.log(LogLevel::Error, "Session {}: '{}' threw a non-standard exception while loading", m_Id, getAlgorithmName());
+                clearOperations();
+                return fail(ComputeError::AlgorithmThrew);
+            }
             m_InProgress = true;
         }
 
@@ -157,6 +163,12 @@ public:
         catch (const std::exception& e)
         {
             m_Logger.log(LogLevel::Error, "Session {}: '{}' threw: {}. Partial results discarded.", m_Id, getAlgorithmName(), e.what());
+            clearOperations();
+            return fail(ComputeError::AlgorithmThrew);
+        }
+        catch (...) // Letting it escape would leave a dead coroutine that the next call reports as Complete.
+        {
+            m_Logger.log(LogLevel::Error, "Session {}: '{}' threw a non-standard exception. Partial results discarded.", m_Id, getAlgorithmName());
             clearOperations();
             return fail(ComputeError::AlgorithmThrew);
         }

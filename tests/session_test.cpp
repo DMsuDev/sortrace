@@ -74,6 +74,24 @@ TEST(Session, ComputeReportsWhyItFailed)
     }
 }
 
+// Anything thrown, not only a std::exception, is an error value. Escaping would leave a dead coroutine
+// that the next compute() reported as Complete, with a recording that never finished sorting.
+TEST(Session, AnyThrownTypeIsReportedAndNothingHalfDoneRemains)
+{
+    int calls = 0;
+    Session<int> session;
+    session.setAlgorithm(make<int>(AlgorithmType::BubbleSort, [&](const int& a, const int& b) {
+        if (++calls == 5)
+            throw 42;
+        return a < b;
+    }));
+    session.setData({ 5, 4, 3, 2, 1 });
+
+    EXPECT_EQ(session.compute().error(), ComputeError::AlgorithmThrew);
+    EXPECT_FALSE(session.isComputing());
+    EXPECT_EQ(session.getRecording(), nullptr);
+}
+
 TEST(Session, ASuccessfulRunProducesASharedRecording)
 {
     auto session = makeSession(64);
