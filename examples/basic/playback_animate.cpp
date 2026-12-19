@@ -10,6 +10,7 @@
 
 #include <chrono>
 #include <cstdio>
+#include <random>
 #include <thread>
 
 using namespace sortrace;
@@ -20,7 +21,7 @@ int main()
     setupTerminal();
 
     constexpr int count = 40;
-    auto          rng   = SeedProvider::globalSeed(7).createEngine(0);
+    std::mt19937  rng{ 7 };
     const auto    data  = DataSetBuilder::buildShuffled<int>({ .count = count, .maxValue = count }, rng);
 
     Playback<int> playback;

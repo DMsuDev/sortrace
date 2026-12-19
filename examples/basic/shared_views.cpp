@@ -11,6 +11,7 @@
 #include <sortrace/sortrace.hpp>
 
 #include <cstdio>
+#include <random>
 
 using namespace sortrace;
 using namespace sortrace::examples;
@@ -21,7 +22,7 @@ int main()
     const bool color = isTerminal();
 
     constexpr int count = 32;
-    auto          rng   = SeedProvider::globalSeed(11).createEngine(0);
+    std::mt19937  rng{ 11 };
     const auto    data  = DataSetBuilder::buildShuffled<int>({ .count = count, .maxValue = count }, rng);
 
     const auto shared = recordShared<int>(AlgorithmType::ShellSort, data);

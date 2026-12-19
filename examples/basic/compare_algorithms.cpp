@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <random>
 #include <string>
 #include <utility>
 #include <vector>
@@ -20,7 +21,7 @@ using namespace sortrace::examples;
 int main()
 {
     constexpr int count = 200;
-    auto          rng   = SeedProvider::globalSeed(5).createEngine(0);
+    std::mt19937  rng{ 5 };
 
     // Any std::vector works as input; DataSetBuilder is only a convenient way to make one.
     const auto ascending = DataSetBuilder::build<int>({ .count = count, .maxValue = count });

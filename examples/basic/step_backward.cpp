@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <random>
 #include <vector>
 
 using namespace sortrace;
@@ -18,7 +19,7 @@ using namespace sortrace::examples;
 int main()
 {
     constexpr int count = 20;
-    auto          rng   = SeedProvider::globalSeed(3).createEngine(0);
+    std::mt19937  rng{ 3 };
     const auto    data  = DataSetBuilder::buildShuffled<int>({ .count = count, .maxValue = count }, rng);
 
     Playback<int> playback;

@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <functional>
 #include <memory>
+#include <random>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -45,7 +46,7 @@ struct App
 
     void regenerate()
     {
-        auto rng = SeedProvider::globalSeed(seed).createEngine(0);
+        std::mt19937 rng{ seed };
         data = DataSetBuilder::buildShuffled<int>({ .count = size, .maxValue = size }, rng);
         recording.reset(); // It belongs to the previous data.
     }

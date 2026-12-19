@@ -46,14 +46,3 @@ TEST(DataSetBuilder, TheSameSeedGivesTheSameShuffle)
 
     EXPECT_EQ(DataSetBuilder::buildShuffled<int>(config, first), DataSetBuilder::buildShuffled<int>(config, second));
 }
-
-TEST(SeedProvider, GlobalIsSharedAndPerSessionIsReproducibleAndDistinct)
-{
-    const auto global = SeedProvider::globalSeed(7);
-    EXPECT_EQ(global.seedFor(0), global.seedFor(5));
-
-    const auto a = SeedProvider::perSession(7);
-    const auto b = SeedProvider::perSession(7);
-    EXPECT_EQ(a.seedFor(3), b.seedFor(3));
-    EXPECT_NE(a.seedFor(0), a.seedFor(1));
-}

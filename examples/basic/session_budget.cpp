@@ -10,6 +10,7 @@
 
 #include <chrono>
 #include <cstdio>
+#include <random>
 
 using namespace sortrace;
 using namespace sortrace::examples;
@@ -17,7 +18,7 @@ using namespace sortrace::examples;
 int main()
 {
     constexpr int count = 1000;
-    auto          rng   = SeedProvider::globalSeed(42).createEngine(0);
+    std::mt19937  rng{ 42 };
     const auto    data  = DataSetBuilder::buildShuffled<int>({ .count = count, .maxValue = count }, rng);
 
     Session<int> session;
