@@ -236,10 +236,10 @@ private:
     {
         switch (op.type)
         {
+            case OperationType::Compare:   // Changes nothing, but renderers highlight both slots.
             case OperationType::Swap:      return inRange(op.indexA, size) && inRange(op.indexB, size);
             case OperationType::Overwrite:
             case OperationType::MarkSet:   return inRange(op.indexA, size);
-            case OperationType::Compare:
             case OperationType::MarkClear:
             case OperationType::Sorted:    return true; // Never touch the data.
         }
