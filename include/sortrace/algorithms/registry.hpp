@@ -52,7 +52,7 @@ inline constexpr std::array<AlgorithmInfo, static_cast<std::size_t>(AlgorithmTyp
     { AlgorithmType::QuickSort,     { "Quick Sort",     "O(n log n)", "Partitions around a pivot (Lomuto scheme) and sorts each side." } },
     { AlgorithmType::MergeSort,     { "Merge Sort",     "O(n log n)", "Bottom-up merging of sorted runs through an auxiliary buffer." } },
     { AlgorithmType::HeapSort,      { "Heap Sort",      "O(n log n)", "Builds a max-heap, then repeatedly moves its root to the end." } },
-    { AlgorithmType::ShellSort,     { "Shell Sort",     "O(n log² n)","Insertion sort over shrinking gaps, so distant elements move early." } },
+    { AlgorithmType::ShellSort,     { "Shell Sort",     "O(n²)",      "Insertion sort over shrinking gaps, so distant elements move early." } },
 }};
 
 namespace detail {
