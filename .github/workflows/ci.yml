@@ -3,7 +3,7 @@
 #  SPDX-License-Identifier: MIT
 #
 #  Builds the library, tests and examples with strict warnings on
-#  Linux (GCC) and Windows (MSVC), then runs the tests and the examples.
+#  Linux (GCC, Clang) and Windows (MSVC), then runs the tests and the examples.
 # ==============================================================================
 
 name: CI
@@ -15,6 +15,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "cmake/**"
       - "examples/**"
       - "include/**"
       - "tests/**"
@@ -23,12 +24,13 @@ on:
 
   pull_request:
     paths:
+      - "cmake/**"
       - "examples/**"
       - "include/**"
       - "tests/**"
       - "CMakeLists.txt"
       - ".github/workflows/ci.yml"
-    
+
   workflow_dispatch:
 
 # ------------------------------------------------------------------------------
@@ -43,12 +45,18 @@ jobs:
       fail-fast: false # A failure on one platform must not hide the others.
       matrix:
         include:
-          - { name: Ubuntu GCC 13,   os: ubuntu-24.04,   cc: gcc-13,   cxx: g++-13 }
-          - { name: Windows MSVC,    os: windows-latest, cc: "",       cxx: "" }
+          - {name: Ubuntu GCC 13, os: ubuntu-24.04, cc: gcc-13, cxx: g++-13}
+          - {name: Ubuntu Clang 19, os: ubuntu-24.04, cc: clang-19, cxx: clang++-19}
+          - {name: Windows MSVC, os: windows-latest, cc: "", cxx: "",}
 
     steps:
       # ---- Source ------------------------------------------------------------
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Clang 18 and older cannot see std::expected in libstdc++, and the image may not have 19.
+      - name: Install Clang 19
+        if: matrix.cxx == 'clang++-19'
+        run: sudo apt-get update && sudo apt-get install -y clang-19
 
       # ---- Build -------------------------------------------------------------
       - name: Configure
@@ -73,3 +81,29 @@ jobs:
             echo "== $exe"
             "$exe" > /dev/null
           done
+
+      - name: Use the installed package
+        # The package config broke once (c679984) with every other step green: build a consumer against it.
+        shell: bash
+        run: |
+          cmake --install build --config Release --prefix _install
+          mkdir -p _consumer
+          cat > _consumer/CMakeLists.txt <<'EOF'
+          cmake_minimum_required(VERSION 3.23)
+          project(consumer LANGUAGES CXX)
+          find_package(sortrace 0.2 REQUIRED)
+          add_executable(consumer main.cpp)
+          target_link_libraries(consumer PRIVATE sortrace::sortrace)
+          EOF
+          cat > _consumer/main.cpp <<'EOF'
+          #include <sortrace/sortrace.hpp>
+          #include <vector>
+          int main()
+          {
+              const std::vector<int> data{ 3, 1, 2 };
+              return sortrace::record<int>(sortrace::AlgorithmType::QuickSort, data).operations.empty() ? 1 : 0;
+          }
+          EOF
+          prefix="$(pwd -W 2>/dev/null || pwd)/_install" # A Windows path for CMake under Git Bash.
+          cmake -S _consumer -B _consumer/build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$prefix"
+          cmake --build _consumer/build --config Release
