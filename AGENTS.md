@@ -23,6 +23,16 @@ With a multi-config generator (Visual Studio) the binaries are in `build/bin/Rel
 
 CI (GCC 13 and Clang 19 on Ubuntu, MSVC on Windows) also runs every basic example except `playback_animate`, so a change that breaks an example fails the build. Code must compile cleanly on all three compilers under `-Wconversion -Wsign-conversion` and `/W4`.
 
+## Web visualizer
+
+`web/` is the page that `.github/workflows/pages.yml` publishes to GitHub Pages. `web/src/bindings.cpp` exposes `record()` and `Playback` to JavaScript through Embind, and `app.js` and `views.js` only step the runs and draw them. Sorting and replay logic never moves into JavaScript: if the page needs something new, add it to the bindings and to `web/test/run.test.mjs`. The slot state codes in `Run::states()` and `STATE` in `views.js` must match.
+
+```bash
+bash web/build.sh                  # web/dist/, with em++ or the pinned emscripten/emsdk Docker image
+bash web/test.sh                   # Node tests of the bindings, in the same image
+bash web/build.sh --serve          # build, then serve on http://localhost:8000 (wasm does not load from file://)
+```
+
 ## Architecture
 
 Computing a sort and showing it are separate. The algorithm never runs during playback.
@@ -65,4 +75,4 @@ Every code or documentation task in this repository goes through these phases.
 2. **Implement.** Refactor internal code in `include/` or `src/` with `ponytail` in `lite` mode. Use `superpowers:test-driven-development` for new behaviour and `superpowers:systematic-debugging` when something fails. Keep public signatures, template parameters and return types as they are, along with `std::expected` error checks, edge-case guards and comments that explain why a choice was made. Ask before removing a public symbol that looks unused.
 3. **Document.** Run `humanizer:humanizer` on every Markdown file (`README.md`, `docs/`) or Doxygen comment you edit, and follow the rules in [Documentation](#documentation).
 4. **Verify.** Before calling a code task done, run `superpowers:verification-before-completion`: build with `-DSORTRACE_STRICT_WARNINGS=ON`, run the full test suite (see [Commands](#commands)) and show the real output.
-5. **Git.** Never run `git commit` or `git push` unless the user asks for it. Leave every change in the working tree for manual review.
+5. **Git.** Never run `git commit` or `git push` unless the user asks for it. Leave every change in the working tree for manual review. When the user asks for a commit, first send it for review: the files it includes and the full message in [Conventional Commits](https://www.conventionalcommits.org/) form, with a short body whose paragraphs are not hard-wrapped (one line each). Commit only after the user approves that message.

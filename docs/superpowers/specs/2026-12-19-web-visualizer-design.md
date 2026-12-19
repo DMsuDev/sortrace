@@ -89,7 +89,7 @@ Designer's calls, open to change:
 - `web/dist/` is build output: it goes in `.gitignore` and is never committed. CI builds it.
 - Pages publishes only what the browser needs (`index.html`, `style.css`, `app.js` and `dist/`), copied into a staging folder. Sources, tests and `build.sh` stay out of the site.
 - On pull requests that touch `web/**` or `include/**`, `pages.yml` builds and runs the Node test but does not deploy.
-- To try it locally: `web/build.sh`, then serve `web/` over HTTP (for example `python -m http.server -d web`), because browsers do not load wasm from `file://`.
+- To try it locally, run `bash web/build.sh --serve`. It builds, then serves `web/` on `http://localhost:8000/`, because browsers do not load wasm from `file://`.
 
 ## Tests
 
