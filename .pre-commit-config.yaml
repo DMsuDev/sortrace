@@ -138,7 +138,7 @@ repos:
         files: ^\.github/workflows/.*\.ya?ml$
         args:
           - --formatter
-          - indent=2,include_document_start=false,retain_line_breaks=true
+          - indent=2,include_document_start=false,retain_line_breaks=true,line_ending=lf
 
   - repo: https://github.com/codespell-project/codespell
     rev: v2.4.3
