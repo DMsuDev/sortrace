@@ -191,13 +191,13 @@ Small values sit close to the card and large ones stand out from it, in both the
 ## Layout
 
 - A single centred column, `max-width: 1160px`, padded 28px 20px 40px (18px 12px 32px under 720px).
-- Order from top to bottom: header (wordmark, tagline, source link), settings bar, the stage (or the Race grid), the player (dock and hint line), the legend and counters, the algorithm description (Single only), then the library block. The legend and counters sit right under the player, so the colours and the numbers are read next to the run.
+- Order from top to bottom: header (wordmark, tagline, source link), settings bar, the stage (or the Race grid), the player (dock and hint line), the legend and counters, the algorithm description (Single only), then the credit line. The legend and counters sit right under the player, so the colours and the numbers are read next to the run.
 - The settings bar is one wrapping flex row (gap 10px 14px). Shuffle and the Single/Race control are pushed to the right with `margin-left: auto`.
 - In Race mode the player sticks to the bottom of the viewport, so the run can be driven while scrolling through the cards. With one algorithm it sits under the stage, where sticking would cover the chart on short screens.
 - Under 560px the source link joins the wordmark's row and the settings pack into three compact rows: the select (its label kept for screen readers only) with Shuffle, the View and Mode segments, and a "Size and speed" button that unfolds the two ranges. In the dock the scrub bar and the readout take the first row and the five transport buttons the second.
 - On phones and touch screens (`max-width: 720px` or a coarse pointer) every control is at least 44px tall.
-- Stage canvas height is 340px (240px under 720px). Under 560px it is `clamp(150px, 100svh - 480px, 240px)`, so a 320 by 640 screen still shows the whole dock. Race canvases are 130px.
-- The Race grid has four columns, two under 900px and one under 560px, with a 12px gap.
+- Stage canvas height is 340px (240px under 720px). Under 560px it is `clamp(150px, 100svh - 480px, 240px)`, so a 320 by 640 screen still shows the whole dock. Race canvases are 130px, and 70px under 560px.
+- The Race grid has four columns and two under 900px, with a 12px gap (8px under 560px). Under 560px the cards are compact: name, chart and the steps line only, so most of the race is in view.
 - Spacing steps are small and tight: 6, 8, 10, 14 and 20px. The page is dense on purpose, like a control surface.
 
 ## Elevation & Depth
@@ -207,7 +207,7 @@ Content is flat. Panels, controls and Race cards are separated from the page by 
 <!-- markdownlint-disable-next-line MD036 -->
 **Shadow Vocabulary**
 
-- **Winner ring** (`box-shadow: 0 0 0 2px color-mix(in srgb, var(--mark) 25%, transparent)` with a `mark` border): the Race card that finished first.
+- **Winner ring** (`box-shadow: 0 0 0 1px var(--mark), 0 0 0 4px color-mix(in srgb, var(--mark) 25%, transparent)` with a `mark` border, which together read as a 2px border and a soft halo): the Race card that finished first.
 
 - **Dock shadow** (`dock-shadow`: `0 2px 8px rgb(12 16 23 / 0.18)` light, `0 4px 14px rgb(0 0 0 / 0.55)` dark, with a 1px inset `dock-edge`): the playback dock, soft and close.
 
@@ -237,17 +237,17 @@ One bordered group, 10px radius, `overflow: hidden`. Buttons are text only in `m
 
 The select matches the buttons (padding 6px 10px). It is disabled at 0.55 opacity until the wasm module loads. Range inputs are 110px wide (90px under 720px) and tinted with `brand`. Each has a mono readout beside it in `brand`, weight 600.
 
-### Library block
+### Credit line
 
-One flat panel at the end of the page: a 14px title, a 13px `muted` line with the facts a C++ developer checks first (header only, MIT, beta, CMake 3.23, GCC 13, Clang 19, MSVC 19.36), then two captioned mono samples, the CMake `FetchContent` setup and a short `record()` and `Playback` example, separated by a 1px `line` rule. Links to the installation guide, the documentation and the repository follow in `brand`. No syntax colouring, because colour means state. The CMake sample is copied from `docs/INSTALL.md`, and both must stay true to the library. Long lines scroll inside their block with a thin `line` scrollbar.
+The last thing on the page is one quiet line under a 1px `line` rule: "Sortrace C++23 · Header-only · MIT · GitHub · Quick Start · Installation", with the last three as links in `brand`. It is 13px `muted` and wraps on phones. It does not repeat the sentence in the header that says the page runs the library compiled to WebAssembly. There is no code sample and no install steps on the page, because the README and `docs/INSTALL.md` own them and the links go straight there.
 
 ### Race summary
 
-One line above the Race grid: "Fewest steps" on the left and "Most" with the ratio on the right, names in `ink`, numbers in mono. Its height is reserved; until everyone finishes it reads "The fewest steps finishes first. A step is one comparison, write or mark." The place is decided by recorded steps, so every card shows its steps too.
+One line inside the player, above the dock, shown only in Race: "Fewest steps" on the left and "Most" with the ratio on the right, names in `ink`, numbers in mono. Because it lives in the sticky player, the result stays in view at the finish on every screen. Its height is reserved (two lines under 560px); until everyone finishes it reads "The run with the fewest steps finishes first. A step is one comparison, write or mark." in `muted`, and at the finish the whole line turns `ink`. The place is decided by recorded steps, so every card shows its steps too.
 
 ### Loading and failure
 
-While the engine loads, every control is `disabled` at 0.5 opacity and the stage shows idle bars at 0.55 opacity: the values the first run will sort. If the engine cannot load, `body.failed` hides the settings, the player, the legend and the description, and the stage holds only a plain message, a Reload button and a link to the repository. The library block stays.
+While the engine loads, every control is `disabled` at 0.5 opacity and the stage shows idle bars at 0.55 opacity: the values the first run will sort. If the engine cannot load, `body.failed` hides the settings, the player, the legend and the description, and the credit line, and the stage holds only a plain message, a Reload button and a link to the repository.
 
 ### Words
 
@@ -259,9 +259,9 @@ Space plays or pauses everywhere, the dock included, and Shift+Space plays backw
 
 ### Playback dock (signature component)
 
-The deck. A `dock` strip with 12px radius and padding 6px 12px that stays dark in both themes, holding go to start, step back, play backwards, play or pause, step forward, the scrub bar (tinted `settled`) and a mono position readout. Play backwards replays the recording in reverse. From step 0 it starts at the end and un-sorts the data. Each play button turns into Pause only while it is the one playing. One dock drives both modes: in Race the position is shared, and each algorithm stops at its own total. Icon buttons are 32px squares (44px on touch) with 8px radius and 16px glyphs. Play is the primary action: `brand` fill, `on-brand` 20px glyph. Hover adds a white 8% wash, or brightens Play. The glyphs are inline SVG drawn with `currentColor`.
+The deck. A `dock` strip with 12px radius and padding 6px 12px that stays dark in both themes, holding go to start, step back, play backwards, play or pause, step forward, the scrub bar (tinted `settled`) and a mono position readout. Play backwards replays the recording in reverse. From step 0 it starts at the end and un-sorts the data. Each play button turns into Pause only while it is the one playing. One dock drives both modes: in Race the position is shared, and each algorithm stops at its own total. Icon buttons are 32px squares (44px on touch) with 8px radius and 16px glyphs. The two play buttons are twins, the same size with a 20px glyph: Play is filled with `brand` and `on-brand`, and Play backwards is outlined with a 1.5px `brand` ring, so the library's idea weighs as much as the obvious action. Hover adds a white 8% wash, or brightens Play. The glyphs are inline SVG drawn with `currentColor`.
 
-Under the dock, a 13px `muted` hint line lists the keys (Space, Shift+Space, Left, Right, Home) as bordered mono keycaps, hidden on touch screens. When a run is at its end and paused, the line also says "Recorded once. Play it backwards, or drag the bar back." in `ink`, weight 600, announced as a status, and the Play backwards button shows the rewind cue. On wide screens the hint starts under the scrub bar; its indent is computed from the `--icon` size.
+Under the dock, a 13px `muted` hint line lists the keys (Space, Shift+Space, Left, Right, Home) as bordered mono keycaps, hidden on touch screens. The same line, in `ink`, weight 600 and announced as a status, carries one of three messages. At step 0 before anything has played: "Recorded once. Play it forwards or backwards." (the only hint a visitor sees with reduced motion, which does not autoplay). At the end of a run: "Recorded once. Play it backwards, or drag the bar back." together with the rewind cue on the Play backwards button. At step 0 after playing backwards: "Back to the recorded input. The algorithm did not run again." On wide screens the hint starts under the scrub bar; its indent is computed from the `--icon` size.
 
 ### Panels
 
@@ -269,7 +269,7 @@ The settings bar and the stage: `card` fill, 1px `line` border, 14px radius. The
 
 ### Race card
 
-One per algorithm: `card` fill, 1px border, 12px radius, padding 10px 12px 8px. The title row holds the algorithm name (14px, 600) and a rank chip. Under the canvas are statistics in 12px `muted` with `white-space: pre`. The winner gets a `mark` border, the winner ring, and a `mark` rank chip. Border and shadow transition over 0.2s.
+One per algorithm: `card` fill, 1px border, 12px radius, padding 10px 12px 8px. The title row holds the algorithm name (14px, 600) and a rank chip. Under the canvas are four statistics lines in 12px `muted`: Steps, Comparisons, Swaps and writes, and Marks. Steps always equal the other three added up (the final "sorted" step counts as a mark). At the finish the cards reorder by place, with ties keeping their registry order, and go back to the registry order when the run is scrubbed or played backwards. The winner gets a `mark` border, the winner ring, and an `ink` rank chip (white text on `mark` is only 4.2:1). Border and shadow transition over 0.2s.
 
 ### Legend
 
@@ -294,6 +294,7 @@ Every interactive element shows `outline: 2px solid var(--mark)` with a 2px offs
 ### Don't
 
 - **Don't** add hero sections, marketing copy, feature grids or gradient blobs. This is not a SaaS landing page.
+- **Don't** copy the README onto the page: no code samples, install steps or requirements. One credit line with links is the whole pitch.
 - **Don't** add mascots, cartoon illustration or rainbow chrome. This is not a classroom toy.
 - **Don't** use colour as decoration; the only gradient is the wordmark's.
 - **Don't** add drop shadows or glass to content panels and cards; depth belongs to the dock and active states.
