@@ -9,7 +9,7 @@ const DRAW = { bars: drawBars, heatmap: drawHeatmap, circle: drawCircle };
 const DEFAULT_ALGORITHM = 'Quick Sort';
 const MAX_FRAME_SECONDS = 0.1; // A tab back from the background must not leap to the end.
 const REWIND_HINT = 'Recorded once. Drag back to replay it.';
-const RACE_PENDING = 'The fewest operations finishes first.';
+const RACE_PENDING = 'The fewest steps finishes first. A step is one comparison, write or mark.';
 
 /** Steps per second for the 1..100 speed slider: about 8 at 1, about 10,000 at 100. */
 export function stepsPerSecond(speed) {
@@ -116,7 +116,7 @@ function loadSingle() {
     const info = algorithms[index];
     const complexity = info.complexity.replace('\u00b2', '<sup>2</sup>'); // Registry text, not user input.
     ui.about.innerHTML = `<strong>${info.name}</strong>, average ${complexity}. ${info.description} ` +
-        `${number(app.single.total())} operations recorded.`;
+        `${number(app.single.total())} steps recorded, each a comparison, a swap or write, or a mark.`;
 }
 
 function newData() {
@@ -153,7 +153,7 @@ function loadRacers() {
     app.racers.forEach((racer, index) => racer.run.load(index, app.data));
     const totals = app.racers.map((racer) => racer.run.total());
     app.raceTotal = Math.max(...totals);
-    // Everyone takes the same steps, so fewer operations means an earlier finish. Ties share a place.
+    // Everyone takes the same steps, so fewer steps means an earlier finish. Ties share a place.
     for (const racer of app.racers)
         racer.place = 1 + totals.filter((other) => other < racer.run.total()).length;
     app.raceResult = raceResult(totals);
@@ -165,7 +165,7 @@ function raceResult(totals) {
     const fewest = Math.min(...totals);
     const names = (total) => algorithms.filter((_, i) => totals[i] === total).map((info) => info.name).join(' and ');
     const line = (label, total) => `${label}: <strong>${names(total)}</strong>, <span class="mono">${number(total)}</span>`;
-    return `<span>${line('Fewest operations', fewest)}</span> ` +
+    return `<span>${line('Fewest steps', fewest)}</span> ` +
         `<span>${line('Most', app.raceTotal)} (${(app.raceTotal / fewest).toFixed(1)}× as many)</span>`;
 }
 
@@ -279,7 +279,7 @@ function renderRace() {
         finished += done ? 1 : 0;
         racer.rank.textContent = done ? `#${racer.place}` : (app.raceStep > 0 ? 'Sorting...' : 'Ready');
         racer.card.classList.toggle('winner', done && racer.place === 1);
-        racer.stats.textContent = counts(run, '\n');
+        racer.stats.textContent = `Steps ${number(run.position())}\n${counts(run, '\n')}`; // Steps decide the place.
     }
     ui.counters.textContent = `${finished} of ${app.racers.length} finished`;
     const summary = finished === app.racers.length ? app.raceResult : RACE_PENDING;
