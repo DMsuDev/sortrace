@@ -11,7 +11,7 @@ const MAX_FRAME_SECONDS = 0.1; // A tab back from the background must not leap t
 const START_HINT = 'Recorded once. Play it forwards or backwards.';
 const REWIND_HINT = 'Recorded once. Play it backwards, or drag the bar back.';
 const BACK_HINT = 'Back to the recorded input. The algorithm did not run again.';
-const RACE_PENDING = 'The fewest steps finishes first. A step is one comparison, write or mark.';
+const RACE_PENDING = 'The run with the fewest steps finishes first. A step is one comparison, write or mark.';
 
 /** Steps per second for the 1..100 speed slider: about 8 at 1, about 10,000 at 100. */
 export function stepsPerSecond(speed) {
@@ -140,7 +140,7 @@ function buildRacers() {
     app.racers = algorithms.map((info) => {
         const card = document.createElement('article');
         card.className = 'card';
-        card.innerHTML = '<h2><span class="name"></span><span class="rank"></span></h2><canvas></canvas><p class="card-stats mono"></p>';
+        card.innerHTML = '<h2><span class="name"></span><span class="rank"></span></h2><canvas></canvas><p class="card-stats mono"><span class="steps"></span><span></span><span></span><span></span></p>';
         card.querySelector('.name').textContent = info.name;
         card.querySelector('canvas').setAttribute('aria-label', `${info.name} sorting the values`);
         ui.grid.append(card);
@@ -149,7 +149,7 @@ function buildRacers() {
             card,
             canvas: card.querySelector('canvas'),
             rank: card.querySelector('.rank'),
-            stats: card.querySelector('.card-stats'),
+            stats: [...card.querySelectorAll('.card-stats span')],
             place: 0,
         };
     });
@@ -302,12 +302,21 @@ function renderRace() {
         finished += done ? 1 : 0;
         racer.rank.textContent = done ? `#${racer.place}` : (app.raceStep > 0 ? 'Sorting...' : 'Ready');
         racer.card.classList.toggle('winner', done && racer.place === 1);
-        racer.stats.textContent = `Steps ${number(run.position())}\n${counts(run, '\n')}`; // Steps decide the place.
+        // Steps decide the place. Marks are the rest of them, the final "sorted" step included, so the
+        // three counts add up to the steps.
+        const marks = run.position() - run.comparisons() - run.moves();
+        const lines = [`Steps ${number(run.position())}`, ...counts(run, '\n').split('\n'), `Marks ${number(marks)}`];
+        racer.stats.forEach((span, i) => { span.textContent = lines[i]; });
     }
+    const all = finished === app.racers.length;
+    for (const racer of app.racers)
+        racer.card.style.order = all ? String(racer.place) : ''; // At the finish the grid reads in finishing order.
     ui.counters.textContent = `${finished} of ${app.racers.length} finished`;
-    const summary = finished === app.racers.length ? app.raceResult : RACE_PENDING;
-    if (summary !== app.shownSummary)
+    const summary = all ? app.raceResult : RACE_PENDING;
+    if (summary !== app.shownSummary) {
         ui.summary.innerHTML = app.shownSummary = summary;
+        ui.summary.classList.toggle('done', all);
+    }
 }
 
 function renderSingle() {

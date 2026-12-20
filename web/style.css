@@ -328,32 +328,42 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
 }
 
 .card canvas { display: block; width: 100%; height: 130px; }
+.card .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* The height is reserved, so the result appears without pushing the cards down. */
+/* Race only. It sits in the player, so the result stays in view at the finish. The height is reserved,
+   so it appears without moving anything. */
 .summary {
-    display: flex;
+    display: none;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 2px 20px;
     min-height: 1.55em;
-    margin: 14px 2px 0;
+    margin: 0 2px 6px;
     color: var(--muted);
 }
-.summary strong { color: var(--ink); }
-.summary .mono { color: var(--ink); }
-.summary + .grid { margin-top: 8px; }
+.racing .summary { display: flex; }
+.summary strong, .summary .mono, .summary.done { color: var(--ink); }
 
-.card-stats { margin: 6px 0 0; color: var(--muted); font-size: 12px; white-space: pre; }
+.card-stats { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+.card-stats span { display: block; }
 
-.card.winner { border-color: var(--mark); box-shadow: 0 0 0 2px color-mix(in srgb, var(--mark) 25%, transparent); }
-.card.winner .rank { border-color: var(--mark); color: var(--mark); }
+/* The winner: a 2px border, the soft ring and a filled chip. */
+.card.winner { border-color: var(--mark); box-shadow: 0 0 0 1px var(--mark), 0 0 0 4px color-mix(in srgb, var(--mark) 25%, transparent); }
+.card.winner .rank { background: var(--ink); border-color: var(--ink); color: var(--page); }
 
 @media (max-width: 900px) {
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 560px) {
-    .grid { grid-template-columns: minmax(0, 1fr); }
+    /* Two columns of compact cards, so most of the race is in view: the name, the chart and the steps. */
+    .grid { gap: 8px; margin-top: 10px; }
+    .card { padding: 8px 8px 6px; }
+    .card h2 { margin-bottom: 6px; font-size: 13px; }
+    .rank { padding: 0 5px; font-size: 11px; }
+    .card canvas { height: 70px; }
+    .card-stats { margin-top: 4px; }
+    .card-stats span:not(.steps) { display: none; }
 }
 
 /* ---- Library ---- */
@@ -427,7 +437,7 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
     .wordmark { order: -2; }
     .tagline { flex-basis: 100%; }
     .library pre { font-size: 12px; }
-    .summary { min-height: 3.15em; }
+    .summary { min-height: 2.9em; font-size: 13px; gap: 0 20px; } /* Two lines: the waiting sentence, or the two ends. */
     .settings { gap: 8px; padding: 10px; }
     .actions { display: contents; }
     .settings > .field { flex: 1; }
@@ -457,7 +467,7 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
 }
 
 @media (max-width: 360px) {
-    .summary { min-height: 4.7em; } /* "Most" wraps onto a third line. */
+    .summary { font-size: 12px; }
     .position { font-size: 12px; }
 }
 
