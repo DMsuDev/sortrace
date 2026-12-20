@@ -56,8 +56,8 @@ try {
     algorithms = sortrace.algorithms();
 } catch (error) {
     $('stage').hidden = true;
-    $('about').hidden = true;
     $('load-error').hidden = false;
+    document.body.classList.add('failed'); // Hides every control that would need the engine.
     $('reload').addEventListener('click', () => location.reload());
     throw error; // Nothing below can work without the engine.
 }

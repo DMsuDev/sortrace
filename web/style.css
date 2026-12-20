@@ -397,6 +397,9 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
 
 [hidden] { display: none !important; }
 
+/* No engine: only the message, the way back and the library section remain. */
+.failed .settings, .failed .player, .failed .foot, .failed .about { display: none; }
+
 @media (max-width: 720px) {
     .app { padding: 18px 12px 32px; }
     .actions { margin-left: 0; }
