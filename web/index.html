@@ -115,44 +115,14 @@
 
         <p class="about" id="about">Loading the WebAssembly module...</p>
 
-        <section class="library" aria-labelledby="library-title">
-            <h2 id="library-title">Use it in your C++23 project</h2>
-            <p class="requires">Header only, MIT licensed and in beta. It needs CMake 3.23 or newer and GCC 13, Clang 19 or MSVC 19.36 or newer.</p>
-            <figure>
-                <figcaption class="mono">CMake</figcaption>
-<pre tabindex="0" aria-label="CMake setup"><code>include(FetchContent)
-
-FetchContent_Declare(
-  sortrace
-  GIT_REPOSITORY https://github.com/DMsuDev/sortrace.git
-  GIT_TAG        main   # pin a release tag or commit hash for reproducible builds
-  GIT_SHALLOW    TRUE
-)
-FetchContent_MakeAvailable(sortrace)
-
-target_link_libraries(my_app PRIVATE sortrace::sortrace)</code></pre>
-            </figure>
-            <figure>
-                <figcaption class="mono">C++</figcaption>
-<pre tabindex="0" aria-label="C++ example"><code>#include &lt;sortrace/sortrace.hpp&gt;
-using namespace sortrace;
-
-std::vector&lt;int&gt; data = { 5, 2, 9, 1, 7 };
-auto recording = record&lt;int&gt;(
-    AlgorithmType::QuickSort, data);
-
-Playback&lt;int&gt; playback;
-if (playback.load(std::move(recording))) {
-    playback.stepForward();   // replay a step
-    playback.stepBackward();  // and undo it
-}</code></pre>
-            </figure>
-            <p class="links">
-                <a class="source" href="https://github.com/DMsuDev/sortrace/blob/main/docs/INSTALL.md">Installation guide</a>
-                <a class="source" href="https://github.com/DMsuDev/sortrace#documentation">Documentation</a>
-                <a class="source" href="https://github.com/DMsuDev/sortrace">Repository</a>
-            </p>
-        </section>
+        <footer class="credit">
+            <span>Sortrace C++23 · Header-only · MIT</span><i class="join" aria-hidden="true">·</i>
+            <nav aria-label="Sortrace">
+                <a class="source" href="https://github.com/DMsuDev/sortrace">GitHub</a><i aria-hidden="true">·</i>
+                <a class="source" href="https://github.com/DMsuDev/sortrace#quick-start">Quick Start</a><i aria-hidden="true">·</i>
+                <a class="source" href="https://github.com/DMsuDev/sortrace/blob/main/docs/INSTALL.md">Installation</a>
+            </nav>
+        </footer>
 
         <noscript><p class="about">This page needs JavaScript and WebAssembly.</p></noscript>
     </main>

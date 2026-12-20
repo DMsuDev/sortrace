@@ -366,23 +366,21 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
     .card-stats span:not(.steps) { display: none; }
 }
 
-/* ---- Library ---- */
+/* ---- Credit ---- */
 
-.library {
+.credit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
     margin-top: 28px;
-    padding: 14px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
 }
-.library h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
-.requires { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
-.library figure { margin: 0; }
-.library figure + figure { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-.library figcaption { margin-bottom: 4px; color: var(--muted); font-size: 12px; }
-.library pre { margin: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; font: 13px/1.5 var(--mono); }
-.library code { font: inherit; }
-.links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 10px 0 0; }
+.credit i { font-style: normal; }
+.credit nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
 
 /* ---- Footer ---- */
 
@@ -411,8 +409,8 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
 
 [hidden] { display: none !important; }
 
-/* No engine: only the message, the way back and the library section remain. */
-.failed .settings, .failed .player, .failed .foot, .failed .about { display: none; }
+/* No engine: only the message, Reload and the link to the repository remain. */
+.failed .settings, .failed .player, .failed .foot, .failed .about, .failed .credit { display: none; }
 
 @media (max-width: 720px) {
     .app { padding: 18px 12px 32px; }
@@ -436,7 +434,6 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
     .top .source { order: -1; margin-left: auto; }
     .wordmark { order: -2; }
     .tagline { flex-basis: 100%; }
-    .library pre { font-size: 12px; }
     .summary { min-height: 2.9em; font-size: 13px; gap: 0 20px; } /* Two lines: the waiting sentence, or the two ends. */
     .settings { gap: 8px; padding: 10px; }
     .actions { display: contents; }
@@ -464,6 +461,9 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
     #scrub { min-width: 0; margin: 0; }
     .foot, .legend { gap: 4px 12px; }
     .foot { font-size: 12px; }
+    /* Two clean rows: the facts, then the links. No separator is left hanging at the end of a row. */
+    .credit .join { display: none; }
+    .credit nav { flex-basis: 100%; }
 }
 
 @media (max-width: 360px) {

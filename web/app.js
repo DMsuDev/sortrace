@@ -432,8 +432,6 @@ document.addEventListener('keydown', (event) => {
         event.preventDefault();
         if (!event.repeat)
             togglePlay(event.shiftKey ? -1 : 1);
-    } else if (event.target.closest('pre')) {
-        return; // Arrows and Home scroll the code sample.
     } else if (!typing && event.key === 'ArrowLeft') {
         manual(position() - 1);
     } else if (!typing && event.key === 'ArrowRight') {
