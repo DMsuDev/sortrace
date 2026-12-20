@@ -36,6 +36,8 @@
 
 What you render with it is up to you: bars, a heatmap, a terminal view, sound, or JSON export. Statistics are counted the same way for every algorithm, and it works with `int`, `std::string` and your own types.
 
+> Sortrace is for observing how sorting algorithms behave. If you only need sorted data, use `std::sort`.
+
 <br>
 
 <p align="center">
