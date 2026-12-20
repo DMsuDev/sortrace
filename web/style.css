@@ -133,6 +133,10 @@ select { padding: 6px 10px; }
 #algorithm { min-width: 9.5rem; } /* Same width before and after the names load. */
 
 .range input { width: 110px; accent-color: var(--brand); }
+.tuning { display: contents; } /* Size and speed sit in the bar; phones fold them behind #tune. */
+.tune-toggle { display: none; }
+.tune-toggle svg { width: 12px; height: 12px; margin-left: 4px; fill: none; stroke: currentColor; stroke-width: 2; vertical-align: -1px; }
+.tune-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .range output { min-width: 3ch; text-align: right; color: var(--brand); font-weight: 600; }
 
 .segment { display: inline-flex; overflow: hidden; }
@@ -373,7 +377,7 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 8px 20px;
-    margin-top: 16px;
+    margin-top: 8px;
     color: var(--muted);
     font-size: 13px;
 }
@@ -417,22 +421,32 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
     .tagline { flex-basis: 100%; }
     .library pre { font-size: 12px; }
     .summary { min-height: 3.15em; }
-    .settings { gap: 8px 14px; padding: 10px; }
+    .settings { gap: 8px; padding: 10px; }
     .actions { display: contents; }
     .settings > .field { flex: 1; }
     .settings select { flex: 1; min-width: 0; }
+    /* The select names the algorithm by itself; the label stays for screen readers. */
+    .algorithm .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .segment button { padding: 6px 10px; }
     #shuffle { order: 1; margin-left: auto; }
     #view { order: 2; }
     #mode { order: 3; margin-left: auto; }
-    .settings > .range { order: 4; flex: 1 1 140px; }
+    .tune-toggle { display: inline-block; order: 4; flex: 1; }
+    .tuning { display: none; order: 5; flex-basis: 100%; flex-wrap: wrap; gap: 8px 14px; }
+    .tune-toggle[aria-expanded="true"] + .tuning { display: flex; }
+    .tuning .range { flex: 1 1 140px; }
     .range input { flex: 1; min-width: 0; }
 
     /* The scrub bar and the readout take the first row: it is the control that shows the run going
        backwards. The five buttons get the second row, with the rewind hint under them. */
+    .app { padding-top: 12px; }
+    #stage { height: clamp(150px, 100svh - 480px, 240px); } /* Short phones still see the whole dock. */
     .hint { padding-left: 0; }
     .dock { flex-wrap: wrap; justify-content: center; }
     .track { display: flex; align-items: center; gap: 8px; order: -1; flex-basis: 100%; }
     #scrub { min-width: 0; margin: 0; }
+    .foot, .legend { gap: 4px 12px; }
+    .foot { font-size: 12px; }
 }
 
 @media (max-width: 360px) {

@@ -20,7 +20,7 @@
         </header>
 
         <section class="settings" aria-label="Settings">
-            <label class="field">
+            <label class="field algorithm">
                 <span class="label">Algorithm</span>
                 <select id="algorithm" disabled></select>
             </label>
@@ -29,16 +29,20 @@
                 <button type="button" data-view="heatmap" aria-pressed="false" disabled>Heatmap</button>
                 <button type="button" data-view="circle" aria-pressed="false" disabled>Circle</button>
             </div>
-            <label class="field range">
-                <span class="label">Size</span>
-                <input type="range" id="size" min="8" max="256" value="96" disabled>
-                <output id="size-value" class="mono" for="size">96</output>
-            </label>
-            <label class="field range">
-                <span class="label">Speed</span>
-                <input type="range" id="speed" min="1" max="100" value="45" disabled>
-                <output id="speed-value" class="mono" for="speed">45</output>
-            </label>
+            <button type="button" class="button tune-toggle" id="tune" aria-expanded="false" aria-controls="tuning" disabled>Size and speed
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+            <div class="tuning" id="tuning">
+                <label class="field range">
+                    <span class="label">Size</span>
+                    <input type="range" id="size" min="8" max="256" value="96" disabled>
+                    <output id="size-value" class="mono" for="size">96</output>
+                </label>
+                <label class="field range">
+                    <span class="label">Speed</span>
+                    <input type="range" id="speed" min="1" max="100" value="45" disabled>
+                    <output id="speed-value" class="mono" for="speed">45</output>
+                </label>
+            </div>
             <div class="actions">
                 <button type="button" class="button" id="shuffle" disabled>Shuffle</button>
                 <div class="segment" id="mode" role="group" aria-label="Mode">
@@ -98,9 +102,7 @@
             <p class="sr-only" id="announce" aria-live="polite"></p>
         </div>
 
-        <p class="about" id="about">Loading the WebAssembly module...</p>
-
-        <footer class="foot">
+        <div class="foot">
             <ul class="legend" aria-label="Legend">
                 <li><i class="swatch compare"></i>Comparing</li>
                 <li><i class="swatch write"></i>Swap or write</li>
@@ -109,7 +111,9 @@
                 <li class="legend-values"><i class="swatch values"></i>Value, low to high</li>
             </ul>
             <p class="counters mono" id="counters"></p>
-        </footer>
+        </div>
+
+        <p class="about" id="about">Loading the WebAssembly module...</p>
 
         <section class="library" aria-labelledby="library-title">
             <h2 id="library-title">Use it in your C++23 project</h2>

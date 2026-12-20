@@ -70,6 +70,7 @@ const ui = {
     speed: $('speed'),
     speedValue: $('speed-value'),
     shuffle: $('shuffle'),
+    tune: $('tune'),
     dockPlay: $('dock-play'),
     reverse: $('reverse'),
     stage: $('stage'),
@@ -376,6 +377,9 @@ ui.mode.addEventListener('click', (event) => {
     setRacing(racing);
     for (const b of ui.mode.querySelectorAll('button'))
         b.setAttribute('aria-pressed', String(b === button));
+});
+ui.tune.addEventListener('click', () => {
+    ui.tune.setAttribute('aria-expanded', String(ui.tune.getAttribute('aria-expanded') !== 'true'));
 });
 ui.dockPlay.addEventListener('click', () => togglePlay(1));
 ui.reverse.addEventListener('click', () => togglePlay(-1));
