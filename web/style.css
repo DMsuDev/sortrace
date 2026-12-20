@@ -5,12 +5,20 @@
     --page: #f4f5f9;
     --card: #ffffff;
     --brand: #59639a;
-    --settled: #22c3b0;
-    --write: #fb8c3c;
+    /* State colours are at least 3:1 on a white card in this theme; the dark theme keeps the bright ones. */
+    --settled: #0b7f72;
+    --write: #c2600c;
     --mark: #885ef6;
     --compare: #e5484d;
-    --idle: #b9bfd0;
+    --idle: #858da5;
+    /* Value ramp for the heatmap and circle: one steel blue hue, away from the four state hues. */
+    --ramp-low: #c9d6e8;
+    --ramp-mid: #5f84ad;
+    --ramp-high: #142c49;
+    --wordmark-from: #fb8c3c; /* The brand orange, brighter than --write. */
     --dock: #1b222e;
+    --dock-edge: #1b222e;
+    --dock-shadow: 0 2px 8px rgb(12 16 23 / 0.18);
     --dock-text: #cfd5e3;
     --on-brand: #ffffff;
 
@@ -27,7 +35,15 @@
         --card: #131924;
         --brand: #7f89c9;
         --idle: #3b465c;
-        --dock: #1a2130;
+        --settled: #22c3b0;
+        --write: #fb8c3c;
+        --ramp-low: #2a3a55;
+        --ramp-mid: #5b87b3;
+        --ramp-high: #d9e9fb;
+        /* Lighter than the cards, with a lit edge, so the dock still reads as the console. */
+        --dock: #26304a;
+        --dock-edge: #46557c;
+        --dock-shadow: 0 4px 14px rgb(0 0 0 / 0.55);
         --dock-text: #b8c0d4;
         --on-brand: #0c1017;
     }
@@ -68,13 +84,15 @@ body {
 }
 
 .wordmark span {
-    background: linear-gradient(90deg, var(--write), var(--mark));
+    background: linear-gradient(90deg, var(--wordmark-from), var(--mark));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
 }
 
 .tagline { margin: 0; color: var(--muted); flex: 1; min-width: 240px; }
+
+.engine { display: block; font-size: 13px; }
 
 .source { color: var(--brand); font-weight: 600; text-decoration: none; }
 .source:hover { text-decoration: underline; }
@@ -112,6 +130,7 @@ select, .button, .segment {
 }
 
 select { padding: 6px 10px; }
+#algorithm { min-width: 9.5rem; } /* Same width before and after the names load. */
 
 .range input { width: 110px; accent-color: var(--brand); }
 .range output { min-width: 3ch; text-align: right; color: var(--brand); font-weight: 600; }
@@ -127,6 +146,7 @@ select { padding: 6px 10px; }
     cursor: pointer;
 }
 .segment button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.segment button:focus-visible { outline-offset: -2px; } /* The segment clips anything outside it. */
 
 .actions { display: inline-flex; gap: 8px; margin-left: auto; }
 
@@ -136,15 +156,19 @@ select { padding: 6px 10px; }
     cursor: pointer;
 }
 .button:hover { border-color: var(--brand); }
-.button.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); min-width: 5.5em; }
-.button[aria-pressed="true"] { border-color: var(--mark); color: var(--mark); }
 
 button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible {
     outline: 2px solid var(--mark);
     outline-offset: 2px;
 }
 
-select:disabled { opacity: 0.55; }
+button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default; }
+.button:disabled:hover { border-color: var(--line); }
+.icon:disabled:hover { background: none; color: inherit; }
+.icon.big:disabled:hover { background: var(--brand); color: var(--on-brand); filter: none; }
+/* The segment's rounded corners would cut the focus ring of its end buttons. */
+.segment button:first-child { border-radius: 10px 0 0 10px; }
+.segment button:last-child { border-radius: 0 10px 10px 0; }
 
 /* ---- Single view ---- */
 
@@ -157,17 +181,47 @@ select:disabled { opacity: 0.55; }
 }
 
 #stage { display: block; width: 100%; height: 340px; }
+.loading #stage { opacity: 0.55; } /* The skeleton: idle bars until the engine is ready. */
+
+.load-error { padding: 24px 6px; text-align: center; }
+.load-error p { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 16px; }
+
+.player { margin-top: 10px; }
+
+/* Only the race sticks it to the bottom, so the run can be driven while scrolling through the cards.
+   With one algorithm it sits under the stage, where sticking would cover the chart on short screens. */
+.racing .player {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding-bottom: 6px;
+    background: var(--page);
+}
 
 .dock {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-top: 10px;
     padding: 6px 12px;
     background: var(--dock);
     color: var(--dock-text);
     border-radius: 12px;
+    box-shadow: inset 0 0 0 1px var(--dock-edge), var(--dock-shadow);
 }
+
+.hint {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 16px;
+    min-height: 1.45em; /* The rewind hint appears without moving the page. */
+    margin: 6px 2px 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+#rewind { color: var(--ink); font-weight: 600; }
+.keys { margin-left: auto; }
+kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-family: var(--mono); font-size: 12px; }
 
 .icon {
     display: inline-grid;
@@ -183,7 +237,8 @@ select:disabled { opacity: 0.55; }
 }
 .icon:hover { background: rgb(255 255 255 / 0.08); color: #fff; }
 .icon svg { width: 16px; height: 16px; fill: currentColor; }
-.icon.big { color: #fff; }
+.icon.big { background: var(--brand); color: var(--on-brand); }
+.icon.big:hover { background: var(--brand); color: var(--on-brand); filter: brightness(1.12); }
 .icon.big svg { width: 20px; height: 20px; }
 
 .icon .when-playing, .playing .icon .when-paused { display: none; }
@@ -191,7 +246,20 @@ select:disabled { opacity: 0.55; }
 
 #scrub { flex: 1; min-width: 60px; margin: 0 8px; accent-color: var(--settled); }
 
-.position { font-size: 13px; white-space: nowrap; }
+.readout { display: grid; justify-items: end; line-height: 1.25; white-space: nowrap; }
+.position { font-size: 13px; }
+/* A fixed width, so the scrub bar does not move as the next operation changes. */
+.next { min-width: 13ch; min-height: 1.25em; font-size: 12px; text-align: right; }
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
 
 .about { margin: 12px 2px 0; color: var(--muted); }
 .about strong { color: var(--ink); }
@@ -236,6 +304,20 @@ select:disabled { opacity: 0.55; }
 
 .card canvas { display: block; width: 100%; height: 130px; }
 
+/* The height is reserved, so the result appears without pushing the cards down. */
+.summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 20px;
+    min-height: 1.55em;
+    margin: 14px 2px 0;
+    color: var(--muted);
+}
+.summary strong { color: var(--ink); }
+.summary .mono { color: var(--ink); }
+.summary + .grid { margin-top: 8px; }
+
 .card-stats { margin: 6px 0 0; color: var(--muted); font-size: 12px; white-space: pre; }
 
 .card.winner { border-color: var(--mark); box-shadow: 0 0 0 2px color-mix(in srgb, var(--mark) 25%, transparent); }
@@ -248,6 +330,20 @@ select:disabled { opacity: 0.55; }
 @media (max-width: 560px) {
     .grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---- Library ---- */
+
+.library {
+    margin-top: 28px;
+    padding: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+.library h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+.library pre { margin: 0; overflow-x: auto; overscroll-behavior-x: contain; font: 13px/1.5 var(--mono); }
+.library code { font: inherit; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 10px 0 0; }
 
 /* ---- Footer ---- */
 
@@ -267,6 +363,10 @@ select:disabled { opacity: 0.55; }
 .swatch.write { background: var(--write); }
 .swatch.mark { background: var(--mark); }
 .swatch.settled { background: var(--settled); }
+.swatch.values { width: 36px; background: linear-gradient(90deg, var(--ramp-low), var(--ramp-mid), var(--ramp-high)); }
+/* Heatmap and circle colour by value and never paint "settled". */
+.legend-values, .by-value .legend-settled { display: none; }
+.by-value .legend-values { display: list-item; }
 
 .counters { margin: 0; white-space: pre; }
 
@@ -278,4 +378,47 @@ select:disabled { opacity: 0.55; }
     .range input { width: 90px; }
     #stage { height: 240px; }
     .stage { padding: 10px; }
+}
+
+/* Touch targets of at least 44px on phones and touch screens. */
+@media (max-width: 720px), (pointer: coarse) {
+    .icon { width: 44px; height: 44px; }
+    .button, select, .segment button { min-height: 44px; }
+    .range input, #scrub { height: 44px; }
+    .source { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+@media (max-width: 560px) {
+    /* A short header and compact settings, so the chart and the player fit on the first screen. */
+    .top { align-items: center; margin-bottom: 8px; }
+    .top .source { order: -1; margin-left: auto; }
+    .wordmark { order: -2; }
+    .tagline { flex-basis: 100%; }
+    .library pre { font-size: 12px; }
+    .summary { min-height: 3.15em; }
+    .settings { gap: 8px 14px; padding: 10px; }
+    .actions { display: contents; }
+    .settings > .field { flex: 1; }
+    .settings select { flex: 1; min-width: 0; }
+    #shuffle { order: 1; margin-left: auto; }
+    #view { order: 2; }
+    #mode { order: 3; margin-left: auto; }
+    .settings > .range { order: 4; flex: 1 1 140px; }
+    .range input { flex: 1; min-width: 0; }
+
+    /* The scrub bar takes its own row: it is the control that shows the run going backwards. */
+    .dock { flex-wrap: wrap; }
+    #scrub { order: -1; flex-basis: 100%; margin: 0; }
+    .readout { margin-left: auto; }
+}
+
+@media (max-width: 360px) {
+    /* Four 44px buttons and a five-digit readout on one row. */
+    .summary { min-height: 4.7em; } /* "Most" wraps onto a third line. */
+    .dock { gap: 0; padding: 6px 4px; }
+    .position { font-size: 12px; }
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .keys { display: none; }
 }

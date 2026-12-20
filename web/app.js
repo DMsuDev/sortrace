@@ -1,7 +1,6 @@
 // Controls, player and animation loop. Every run is recorded and replayed by the Sortrace library in
 // WebAssembly (web/src/bindings.cpp); this file only asks it to step and draws what it reports.
-import createSortrace from './dist/sortrace.js';
-import { drawBars, drawCircle, drawHeatmap, fitCanvas } from './views.js';
+import { STATE, drawBars, drawCircle, drawHeatmap, fitCanvas } from './views.js';
 
 const $ = (id) => document.getElementById(id);
 const number = (value) => value.toLocaleString('en-US');
@@ -9,6 +8,8 @@ const number = (value) => value.toLocaleString('en-US');
 const DRAW = { bars: drawBars, heatmap: drawHeatmap, circle: drawCircle };
 const DEFAULT_ALGORITHM = 'Quick Sort';
 const MAX_FRAME_SECONDS = 0.1; // A tab back from the background must not leap to the end.
+const REWIND_HINT = 'Recorded once. Drag back to replay it.';
+const RACE_PENDING = 'The fewest operations finishes first.';
 
 /** Steps per second for the 1..100 speed slider: about 8 at 1, about 10,000 at 100. */
 export function stepsPerSecond(speed) {
@@ -37,11 +38,29 @@ export function readColors() {
         mark: get('--mark'),
         line: get('--line'),
         card: get('--card'),
+        ramp: [get('--ramp-low'), get('--ramp-mid'), get('--ramp-high')],
     };
 }
 
-const sortrace = await createSortrace();
-const algorithms = sortrace.algorithms();
+// Idle bars while the engine loads. They are the values the first run will sort.
+const initialData = shuffle(Number($('size').value));
+const skeleton = fitCanvas($('stage'));
+drawBars(skeleton.ctx, skeleton.width, skeleton.height, initialData, new Uint8Array(initialData.length), readColors());
+
+let sortrace;
+let algorithms;
+try {
+    // Imported here so that a missing script is caught like a missing .wasm.
+    const { default: createSortrace } = await import('./dist/sortrace.js');
+    sortrace = await createSortrace();
+    algorithms = sortrace.algorithms();
+} catch (error) {
+    $('stage').hidden = true;
+    $('about').hidden = true;
+    $('load-error').hidden = false;
+    $('reload').addEventListener('click', () => location.reload());
+    throw error; // Nothing below can work without the engine.
+}
 
 const ui = {
     algorithm: $('algorithm'),
@@ -51,7 +70,6 @@ const ui = {
     speed: $('speed'),
     speedValue: $('speed-value'),
     shuffle: $('shuffle'),
-    play: $('play'),
     dockPlay: $('dock-play'),
     stage: $('stage'),
     start: $('start'),
@@ -62,6 +80,10 @@ const ui = {
     about: $('about'),
     counters: $('counters'),
     mode: $('mode'),
+    rewind: $('rewind'),
+    next: $('next'),
+    summary: $('summary'),
+    announce: $('announce'),
     singleSection: $('single'),
     raceSection: $('race'),
     grid: $('grid'),
@@ -77,7 +99,10 @@ const app = {
     single: new sortrace.Run(),
     racing: false,
     racers: [], // { run, card, canvas, rank, stats, place } per algorithm, only while racing.
-    finishedCount: 0,
+    raceStep: 0, // One position for every racer; each stops at its own total.
+    raceTotal: 0,
+    raceResult: '', // Known as soon as the race is recorded; shown when everyone has finished.
+    shownSummary: '',
 };
 
 // ---- Loading runs ----
@@ -92,7 +117,6 @@ function loadSingle() {
     const complexity = info.complexity.replace('\u00b2', '<sup>2</sup>'); // Registry text, not user input.
     ui.about.innerHTML = `<strong>${info.name}</strong>, average ${complexity}. ${info.description} ` +
         `${number(app.single.total())} operations recorded.`;
-    ui.scrub.max = String(app.single.total());
 }
 
 function newData() {
@@ -127,13 +151,22 @@ function buildRacers() {
 
 function loadRacers() {
     app.racers.forEach((racer, index) => racer.run.load(index, app.data));
-    resetRanks();
+    const totals = app.racers.map((racer) => racer.run.total());
+    app.raceTotal = Math.max(...totals);
+    // Everyone takes the same steps, so fewer operations means an earlier finish. Ties share a place.
+    for (const racer of app.racers)
+        racer.place = 1 + totals.filter((other) => other < racer.run.total()).length;
+    app.raceResult = raceResult(totals);
+    seekRace(0);
 }
 
-function resetRanks() {
-    app.finishedCount = 0;
-    for (const racer of app.racers)
-        racer.place = 0;
+/** One line comparing the two ends of the race. Names come from the registry, not from the user. */
+function raceResult(totals) {
+    const fewest = Math.min(...totals);
+    const names = (total) => algorithms.filter((_, i) => totals[i] === total).map((info) => info.name).join(' and ');
+    const line = (label, total) => `${label}: <strong>${names(total)}</strong>, <span class="mono">${number(total)}</span>`;
+    return `<span>${line('Fewest operations', fewest)}</span> ` +
+        `<span>${line('Most', app.raceTotal)} (${(app.raceTotal / fewest).toFixed(1)}× as many)</span>`;
 }
 
 function dropRacers() {
@@ -154,95 +187,128 @@ function setRacing(racing) {
     ui.raceSection.hidden = !racing;
     ui.algorithm.disabled = racing;
     ui.algorithm.closest('.field').hidden = racing; // Every algorithm races, so there is nothing to pick.
-    ui.mode.textContent = racing ? 'Single' : 'Race';
-    ui.mode.setAttribute('aria-pressed', String(racing));
+    ui.about.hidden = racing;
+    document.body.classList.toggle('racing', racing);
     app.dirty = true;
 }
 
-function advanceRace(steps) {
-    const finishedNow = [];
-    for (const racer of app.racers) {
-        if (racer.place > 0)
-            continue;
-        racer.run.forward(steps);
-        if (racer.run.finished())
-            finishedNow.push(racer);
-    }
-    finishedNow.sort((a, b) => a.run.total() - b.run.total()); // Same frame: fewer operations finished first.
-    for (const racer of finishedNow)
-        racer.place = ++app.finishedCount;
-    if (app.finishedCount === app.racers.length)
-        setPlaying(false);
+// ---- Playback: the one player drives the single run or the whole race ----
+
+const position = () => (app.racing ? app.raceStep : app.single.position());
+const total = () => (app.racing ? app.raceTotal : app.single.total());
+
+function seekRace(step) {
+    app.raceStep = Math.max(0, Math.min(step, app.raceTotal));
+    for (const racer of app.racers)
+        racer.run.seek(app.raceStep); // Run.seek clamps to that run's own total.
 }
 
-// ---- Playback ----
+function seek(step) {
+    if (app.racing)
+        seekRace(step);
+    else
+        app.single.seek(step);
+}
 
 function setPlaying(playing) {
     app.playing = playing;
     app.pending = 0;
-    ui.play.textContent = playing ? 'Pause' : 'Play';
     ui.dockPlay.setAttribute('aria-label', playing ? 'Pause' : 'Play');
     document.body.classList.toggle('playing', playing);
     app.dirty = true;
 }
 
 function togglePlay() {
-    if (!app.playing && app.racing && app.finishedCount === app.racers.length) {
-        for (const racer of app.racers)
-            racer.run.seek(0);
-        resetRanks();
-    } else if (!app.playing && !app.racing && app.single.finished()) {
-        app.single.seek(0);
-    }
+    if (!app.playing && position() >= total())
+        seek(0);
     setPlaying(!app.playing);
+    if (!app.playing)
+        announce();
 }
 
 function advance(steps) {
-    if (app.racing) {
-        advanceRace(steps);
-        return;
-    }
-    app.single.forward(steps);
-    if (app.single.finished())
+    seek(position() + steps);
+    if (position() >= total()) {
         setPlaying(false);
+        announce();
+    }
 }
 
-/** Pauses, then runs @p action on the single run: the player buttons and the scrubber. */
-function manual(action) {
-    if (app.racing)
-        return; // The race has no player.
+/** Pauses, then moves to @p step: the player buttons, the scrubber and the arrow keys. */
+function manual(step) {
     setPlaying(false);
-    action(app.single);
-    app.dirty = true;
+    seek(step);
+    announce();
+}
+
+// ---- Screen readers: say where the run is once it stops moving, never while it plays ----
+
+let announceTimer = 0;
+function announce() {
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(() => {
+        if (app.playing)
+            return;
+        const result = app.racing && app.shownSummary !== RACE_PENDING ? `. ${ui.summary.textContent}` : '';
+        ui.announce.textContent = `Step ${number(position())} of ${number(total())}. ${ui.counters.textContent}${result}`;
+    }, 500); // After dragging the scrubber settles, not on every position it passes.
 }
 
 // ---- Drawing ----
 
+/** The two statistics, worded the same in both modes. */
+const counts = (run, separator) =>
+    `Comparisons ${number(run.comparisons())}${separator}Swaps and writes ${number(run.moves())}`;
+
+// The highlighted slots belong to the operation that runs next; the counters cover the ones already done.
+// A marked slot shows its mark instead, so some steps have no label.
+function nextLabel(states) {
+    if (states.includes(STATE.compare))
+        return 'next: compare';
+    return states.includes(STATE.write) ? 'next: write' : '';
+}
+
 function renderRace() {
+    let finished = 0;
     for (const racer of app.racers) {
         const { run } = racer;
         const { ctx, width, height } = fitCanvas(racer.canvas);
         const states = run.states();
         DRAW[app.view](ctx, width, height, run.data(), states, app.colors);
-        racer.rank.textContent = racer.place > 0 ? `#${racer.place}` : (run.position() > 0 ? 'Sorting...' : 'Ready');
-        racer.card.classList.toggle('winner', racer.place === 1);
-        racer.stats.textContent = `${number(run.comparisons())} comparisons   ${number(run.moves())} moves`;
+        const done = run.finished();
+        finished += done ? 1 : 0;
+        racer.rank.textContent = done ? `#${racer.place}` : (app.raceStep > 0 ? 'Sorting...' : 'Ready');
+        racer.card.classList.toggle('winner', done && racer.place === 1);
+        racer.stats.textContent = counts(run, '\n');
     }
-    ui.counters.textContent = `${app.finishedCount} of ${app.racers.length} finished`;
+    ui.counters.textContent = `${finished} of ${app.racers.length} finished`;
+    const summary = finished === app.racers.length ? app.raceResult : RACE_PENDING;
+    if (summary !== app.shownSummary)
+        ui.summary.innerHTML = app.shownSummary = summary;
 }
 
-function render() {
-    if (app.racing) {
-        renderRace();
-        return;
-    }
+function renderSingle() {
     const run = app.single;
     const { ctx, width, height } = fitCanvas(ui.stage);
     const states = run.states(); // Fresh views every frame: wasm memory may have grown since the last one.
     DRAW[app.view](ctx, width, height, run.data(), states, app.colors);
-    ui.scrub.value = String(run.position());
-    ui.position.textContent = `${number(run.position())} / ${number(run.total())}`;
-    ui.counters.textContent = `Comparisons ${number(run.comparisons())}   Swaps and writes ${number(run.moves())}`;
+    ui.counters.textContent = counts(run, '   ');
+    ui.next.textContent = nextLabel(states);
+}
+
+function render() {
+    if (app.racing) {
+        ui.next.textContent = ''; // Eight runs, eight different next operations.
+        renderRace();
+    } else {
+        renderSingle();
+    }
+    ui.scrub.max = String(total());
+    ui.scrub.value = String(position());
+    ui.position.textContent = `${number(position())} / ${number(total())}`;
+    const hint = !app.playing && total() > 0 && position() >= total() ? REWIND_HINT : '';
+    if (ui.rewind.textContent !== hint) // A live region: only real changes should be announced.
+        ui.rewind.textContent = hint;
 }
 
 let last = performance.now();
@@ -287,19 +353,27 @@ ui.size.addEventListener('input', () => {
 });
 ui.speed.addEventListener('input', () => { ui.speedValue.textContent = ui.speed.value; });
 ui.shuffle.addEventListener('click', () => restart(true));
-ui.mode.addEventListener('click', () => setRacing(!app.racing));
-ui.play.addEventListener('click', togglePlay);
+ui.mode.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-mode]');
+    const racing = button?.dataset.mode === 'race';
+    if (!button || racing === app.racing)
+        return;
+    setRacing(racing);
+    for (const b of ui.mode.querySelectorAll('button'))
+        b.setAttribute('aria-pressed', String(b === button));
+});
 ui.dockPlay.addEventListener('click', togglePlay);
-ui.start.addEventListener('click', () => manual((run) => run.seek(0)));
-ui.back.addEventListener('click', () => manual((run) => run.backward(1)));
-ui.forward.addEventListener('click', () => manual((run) => run.forward(1)));
-ui.scrub.addEventListener('input', () => manual((run) => run.seek(Number(ui.scrub.value))));
+ui.start.addEventListener('click', () => manual(0));
+ui.back.addEventListener('click', () => manual(position() - 1));
+ui.forward.addEventListener('click', () => manual(position() + 1));
+ui.scrub.addEventListener('input', () => manual(Number(ui.scrub.value)));
 
 ui.view.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-view]');
     if (!button || !DRAW[button.dataset.view])
         return;
     app.view = button.dataset.view;
+    document.body.classList.toggle('by-value', app.view !== 'bars');
     for (const b of ui.view.querySelectorAll('button'))
         b.setAttribute('aria-pressed', String(b === button));
     app.dirty = true;
@@ -310,17 +384,28 @@ document.addEventListener('keydown', (event) => {
         return;
     const tag = event.target.tagName;
     const typing = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
-    if (event.key === ' ' && !typing && tag !== 'BUTTON') {
+    // Space is play or pause everywhere, the dock included. The settings keep it for their own
+    // buttons and select, as any form control does.
+    if (event.key === ' ' && !event.target.closest('.settings button, .settings select')) {
         event.preventDefault();
-        togglePlay();
+        if (!event.repeat)
+            togglePlay();
+    } else if (event.target.closest('pre')) {
+        return; // Arrows and Home scroll the code sample.
     } else if (!typing && event.key === 'ArrowLeft') {
-        manual((run) => run.backward(1));
+        manual(position() - 1);
     } else if (!typing && event.key === 'ArrowRight') {
-        manual((run) => run.forward(1));
+        manual(position() + 1);
     } else if (!typing && event.key === 'Home') {
         event.preventDefault();
-        manual((run) => run.seek(0));
+        manual(0);
     }
+});
+
+// Firefox presses a focused button when Space is released.
+document.addEventListener('keyup', (event) => {
+    if (event.key === ' ' && event.target.tagName === 'BUTTON' && !event.target.closest('.settings'))
+        event.preventDefault();
 });
 
 const resize = new ResizeObserver(() => { app.dirty = true; });
@@ -331,6 +416,11 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     app.dirty = true;
 });
 
-newData();
+for (const control of document.querySelectorAll('.settings :disabled, .dock :disabled'))
+    control.disabled = false;
+ui.stage.parentElement.classList.remove('loading');
+
+app.data = initialData;
+loadSingle();
 setPlaying(!matchMedia('(prefers-reduced-motion: reduce)').matches);
 requestAnimationFrame(frame);

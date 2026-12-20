@@ -46,9 +46,13 @@ export function drawBars(ctx, width, height, values, states, colors) {
     }
 }
 
-/** Cold to hot for t in [0, 1]: blue for small values, through green, to orange for large ones. */
-export function heat(t) {
-    return `hsl(${Math.round(255 - t * 225)} 72% ${Math.round(52 + t * 6)}%)`;
+/** The colour of a value, t in [0, 1], along the --ramp-low, --ramp-mid and --ramp-high hex colours. */
+export function rampColor(t, ramp) {
+    const half = t < 0.5 ? 0 : 1;
+    const f = t * 2 - half;
+    const channel = (hex, i) => parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
+    const mix = (i) => Math.round(channel(ramp[half], i) * (1 - f) + channel(ramp[half + 1], i) * f);
+    return `rgb(${mix(0)} ${mix(1)} ${mix(2)})`;
 }
 
 const isActive = (state) => state === STATE.compare || state === STATE.write || state === STATE.mark;
@@ -65,12 +69,19 @@ export function drawHeatmap(ctx, width, height, values, states, colors) {
     for (let i = 0; i < n; ++i) {
         const x = (i % cols) * cw;
         const y = Math.floor(i / cols) * ch;
-        ctx.fillStyle = heat(values[i] / n);
+        ctx.fillStyle = rampColor(values[i] / n, colors.ramp);
         ctx.beginPath();
         ctx.roundRect(x + gap / 2, y + gap / 2, cw - gap, ch - gap, 2);
         ctx.fill();
         if (isActive(states[i])) {
             const inset = gap / 2 + outline / 2;
+            // A card-coloured halo inside the outline keeps it apart from any value of the ramp.
+            ctx.strokeStyle = colors.card;
+            ctx.lineWidth = outline;
+            ctx.beginPath();
+            ctx.roundRect(x + inset + outline, y + inset + outline, cw - 2 * (inset + outline), ch - 2 * (inset + outline), 1);
+            if (cw > 5 * outline && ch > 5 * outline)
+                ctx.stroke();
             ctx.strokeStyle = stateColor(states[i], colors);
             ctx.lineWidth = outline;
             ctx.beginPath();
@@ -93,7 +104,7 @@ export function drawCircle(ctx, width, height, values, states, colors) {
         const a0 = i * step - Math.PI / 2;
         const a1 = a0 + step + overlap;
         const active = isActive(states[i]);
-        ctx.fillStyle = active ? stateColor(states[i], colors) : heat(values[i] / n);
+        ctx.fillStyle = active ? stateColor(states[i], colors) : rampColor(values[i] / n, colors.ramp);
         ctx.beginPath();
         ctx.arc(cx, cy, active ? outer + 6 : outer, a0, a1);
         ctx.arc(cx, cy, inner, a1, a0, true);
