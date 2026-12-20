@@ -8,7 +8,9 @@ const number = (value) => value.toLocaleString('en-US');
 const DRAW = { bars: drawBars, heatmap: drawHeatmap, circle: drawCircle };
 const DEFAULT_ALGORITHM = 'Quick Sort';
 const MAX_FRAME_SECONDS = 0.1; // A tab back from the background must not leap to the end.
+const START_HINT = 'Recorded once. Play it forwards or backwards.';
 const REWIND_HINT = 'Recorded once. Play it backwards, or drag the bar back.';
+const BACK_HINT = 'Back to the recorded input. The algorithm did not run again.';
 const RACE_PENDING = 'The fewest steps finishes first. A step is one comparison, write or mark.';
 
 /** Steps per second for the 1..100 speed slider: about 8 at 1, about 10,000 at 100. */
@@ -95,6 +97,8 @@ const app = {
     view: 'bars',
     playing: false,
     direction: 1, // 1 plays forwards, -1 backwards.
+    played: false, // Until the first play, the hint says the run goes both ways.
+    rewound: false, // Stopped at 0 by playing backwards.
     pending: 0, // Fractional steps carried between frames.
     data: null,
     colors: readColors(),
@@ -216,6 +220,8 @@ function seek(step) {
 function setPlaying(playing, direction = 1) {
     app.playing = playing;
     app.direction = direction;
+    app.played ||= playing;
+    app.rewound = false;
     app.pending = 0;
     const forwards = playing && direction > 0;
     const backwards = playing && direction < 0;
@@ -244,7 +250,9 @@ const atEnd = () => (app.direction > 0 ? position() >= total() : position() <= 0
 function advance(steps) {
     seek(position() + steps * app.direction);
     if (atEnd()) {
+        const backwards = app.direction < 0;
         setPlaying(false);
+        app.rewound = backwards;
         announce();
     }
 }
@@ -321,10 +329,15 @@ function render() {
     ui.scrub.max = String(total());
     ui.scrub.value = String(position());
     ui.position.textContent = `${number(position())} / ${number(total())}`;
-    const hint = !app.playing && total() > 0 && position() >= total() ? REWIND_HINT : '';
+    const ended = !app.playing && total() > 0 && position() >= total();
+    let hint = '';
+    if (ended)
+        hint = REWIND_HINT;
+    else if (!app.playing && position() === 0)
+        hint = app.rewound ? BACK_HINT : (app.played ? '' : START_HINT);
     if (ui.rewind.textContent !== hint) // A live region: only real changes should be announced.
         ui.rewind.textContent = hint;
-    document.body.classList.toggle('ended', hint !== ''); // Points at the backwards button.
+    document.body.classList.toggle('ended', ended); // Points at the backwards button.
 }
 
 let last = performance.now();
