@@ -18,12 +18,14 @@ on:
     paths:
       - "include/**"
       - "web/**"
+      - "!web/**/*.md" # Design notes only; they are not published.
       - ".github/workflows/pages.yml"
 
   pull_request:
     paths:
       - "include/**"
       - "web/**"
+      - "!web/**/*.md"
       - ".github/workflows/pages.yml"
 
   workflow_dispatch:
