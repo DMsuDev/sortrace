@@ -8,7 +8,7 @@ const number = (value) => value.toLocaleString('en-US');
 const DRAW = { bars: drawBars, heatmap: drawHeatmap, circle: drawCircle };
 const DEFAULT_ALGORITHM = 'Quick Sort';
 const MAX_FRAME_SECONDS = 0.1; // A tab back from the background must not leap to the end.
-const REWIND_HINT = 'Recorded once. Drag back to replay it.';
+const REWIND_HINT = 'Recorded once. Play it backwards, or drag the bar back.';
 const RACE_PENDING = 'The fewest steps finishes first. A step is one comparison, write or mark.';
 
 /** Steps per second for the 1..100 speed slider: about 8 at 1, about 10,000 at 100. */
@@ -71,6 +71,7 @@ const ui = {
     speedValue: $('speed-value'),
     shuffle: $('shuffle'),
     dockPlay: $('dock-play'),
+    reverse: $('reverse'),
     stage: $('stage'),
     start: $('start'),
     back: $('back'),
@@ -92,6 +93,7 @@ const ui = {
 const app = {
     view: 'bars',
     playing: false,
+    direction: 1, // 1 plays forwards, -1 backwards.
     pending: 0, // Fractional steps carried between frames.
     data: null,
     colors: readColors(),
@@ -210,25 +212,37 @@ function seek(step) {
         app.single.seek(step);
 }
 
-function setPlaying(playing) {
+function setPlaying(playing, direction = 1) {
     app.playing = playing;
+    app.direction = direction;
     app.pending = 0;
-    ui.dockPlay.setAttribute('aria-label', playing ? 'Pause' : 'Play');
-    document.body.classList.toggle('playing', playing);
+    const forwards = playing && direction > 0;
+    const backwards = playing && direction < 0;
+    ui.dockPlay.setAttribute('aria-label', forwards ? 'Pause' : 'Play');
+    ui.reverse.setAttribute('aria-label', backwards ? 'Pause' : 'Play backwards');
+    document.body.classList.toggle('playing-forward', forwards);
+    document.body.classList.toggle('playing-backward', backwards);
     app.dirty = true;
 }
 
-function togglePlay() {
-    if (!app.playing && position() >= total())
-        seek(0);
-    setPlaying(!app.playing);
-    if (!app.playing)
+/** Play or pause in @p direction. From the far end it starts over: from 0 forwards, from the end backwards. */
+function togglePlay(direction) {
+    if (app.playing && app.direction === direction) {
+        setPlaying(false);
         announce();
+        return;
+    }
+    const end = direction > 0 ? total() : 0;
+    if (position() === end)
+        seek(total() - end);
+    setPlaying(true, direction);
 }
 
+const atEnd = () => (app.direction > 0 ? position() >= total() : position() <= 0);
+
 function advance(steps) {
-    seek(position() + steps);
-    if (position() >= total()) {
+    seek(position() + steps * app.direction);
+    if (atEnd()) {
         setPlaying(false);
         announce();
     }
@@ -309,6 +323,7 @@ function render() {
     const hint = !app.playing && total() > 0 && position() >= total() ? REWIND_HINT : '';
     if (ui.rewind.textContent !== hint) // A live region: only real changes should be announced.
         ui.rewind.textContent = hint;
+    document.body.classList.toggle('ended', hint !== ''); // Points at the backwards button.
 }
 
 let last = performance.now();
@@ -362,7 +377,8 @@ ui.mode.addEventListener('click', (event) => {
     for (const b of ui.mode.querySelectorAll('button'))
         b.setAttribute('aria-pressed', String(b === button));
 });
-ui.dockPlay.addEventListener('click', togglePlay);
+ui.dockPlay.addEventListener('click', () => togglePlay(1));
+ui.reverse.addEventListener('click', () => togglePlay(-1));
 ui.start.addEventListener('click', () => manual(0));
 ui.back.addEventListener('click', () => manual(position() - 1));
 ui.forward.addEventListener('click', () => manual(position() + 1));
@@ -384,12 +400,12 @@ document.addEventListener('keydown', (event) => {
         return;
     const tag = event.target.tagName;
     const typing = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
-    // Space is play or pause everywhere, the dock included. The settings keep it for their own
+    // Space is play or pause everywhere, the dock included, and Shift+Space plays backwards. The settings keep it for their own
     // buttons and select, as any form control does.
     if (event.key === ' ' && !event.target.closest('.settings button, .settings select')) {
         event.preventDefault();
         if (!event.repeat)
-            togglePlay();
+            togglePlay(event.shiftKey ? -1 : 1);
     } else if (event.target.closest('pre')) {
         return; // Arrows and Home scroll the code sample.
     } else if (!typing && event.key === 'ArrowLeft') {

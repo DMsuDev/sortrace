@@ -72,6 +72,10 @@
                 <button type="button" class="icon" id="back" aria-label="Step back" title="Step back (Left)" disabled>
                     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5v9L3 8z"/><rect x="11.5" y="3" width="2" height="10" rx="1"/></svg>
                 </button>
+                <button type="button" class="icon" id="reverse" aria-label="Play backwards" title="Play backwards (Shift+Space)" disabled>
+                    <svg viewBox="0 0 16 16" aria-hidden="true" class="when-paused"><path d="M11.5 2.5v11L3 8z"/></svg>
+                    <svg viewBox="0 0 16 16" aria-hidden="true" class="when-playing"><rect x="3.5" y="3" width="3" height="10" rx="1"/><rect x="9.5" y="3" width="3" height="10" rx="1"/></svg>
+                </button>
                 <button type="button" class="icon big" id="dock-play" aria-label="Play" title="Play or pause (Space)" disabled>
                     <svg viewBox="0 0 16 16" aria-hidden="true" class="when-paused"><path d="M4.5 2.5v11L13 8z"/></svg>
                     <svg viewBox="0 0 16 16" aria-hidden="true" class="when-playing"><rect x="3.5" y="3" width="3" height="10" rx="1"/><rect x="9.5" y="3" width="3" height="10" rx="1"/></svg>
@@ -79,15 +83,17 @@
                 <button type="button" class="icon" id="forward" aria-label="Step forward" title="Step forward (Right)" disabled>
                     <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="2" height="10" rx="1"/><path d="M6 3.5v9L13 8z"/></svg>
                 </button>
-                <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Position in the run" disabled>
-                <span class="readout mono">
-                    <span class="position" id="position">0 / 0</span>
-                    <span class="next" id="next"></span>
-                </span>
+                <div class="track">
+                    <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Position in the run" disabled>
+                    <span class="readout mono">
+                        <span class="position" id="position">0 / 0</span>
+                        <span class="next" id="next"></span>
+                    </span>
+                </div>
             </div>
             <p class="hint">
                 <span id="rewind" role="status"></span>
-                <span class="keys"><kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>Home</kbd> start</span>
+                <span class="keys"><kbd>Space</kbd> play or pause · <kbd>Shift</kbd> <kbd>Space</kbd> backwards · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>Home</kbd> start</span>
             </p>
             <p class="sr-only" id="announce" aria-live="polite"></p>
         </div>
