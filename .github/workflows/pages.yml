@@ -18,13 +18,15 @@ on:
     paths:
       - "include/**"
       - "web/**"
-      - "!web/**/*.md" # Design notes only; they are not published.
+      - "!web/*.md" # Design notes only; they are not published. Two forms, because ** may not match a file directly in web/.
+      - "!web/**/*.md"
       - ".github/workflows/pages.yml"
 
   pull_request:
     paths:
       - "include/**"
       - "web/**"
+      - "!web/*.md"
       - "!web/**/*.md"
       - ".github/workflows/pages.yml"
 
