@@ -340,8 +340,12 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
     border: 1px solid var(--line);
     border-radius: 14px;
 }
-.library h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
-.library pre { margin: 0; overflow-x: auto; overscroll-behavior-x: contain; font: 13px/1.5 var(--mono); }
+.library h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+.requires { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+.library figure { margin: 0; }
+.library figure + figure { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.library figcaption { margin-bottom: 4px; color: var(--muted); font-size: 12px; }
+.library pre { margin: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; font: 13px/1.5 var(--mono); }
 .library code { font: inherit; }
 .links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 10px 0 0; }
 
