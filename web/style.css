@@ -1,51 +1,85 @@
-:root {
-    --ink: #1b222e;
-    --muted: #5b6478;
-    --line: #d5d9e5;
-    --page: #f4f5f9;
-    --card: #ffffff;
-    --brand: #59639a;
-    /* State colours are at least 3:1 on a white card in this theme; the dark theme keeps the bright ones. */
-    --settled: #0b7f72;
-    --write: #c2600c;
-    --mark: #885ef6;
-    --compare: #e5484d;
-    --idle: #858da5;
-    /* Value ramp for the heatmap and circle: one steel blue hue, away from the four state hues. */
-    --ramp-low: #c9d6e8;
-    --ramp-mid: #5f84ad;
-    --ramp-high: #142c49;
-    --wordmark-from: #fb8c3c; /* The brand orange, brighter than --write. */
-    --dock: #1b222e;
-    --dock-edge: #1b222e;
-    --dock-shadow: 0 2px 8px rgb(12 16 23 / 0.18);
-    --dock-text: #cfd5e3;
-    --on-brand: #ffffff;
+/* Self-hosted, latin only (SIL OFL 1.1, see fonts/). No CDN: the page talks to nobody but its own host. */
+@font-face {
+    font-family: "Newsreader";
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("fonts/newsreader-latin.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Newsreader";
+    font-style: italic;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("fonts/newsreader-italic-latin.woff2") format("woff2");
+}
+@font-face {
+    font-family: "JetBrains Mono";
+    font-style: normal;
+    font-weight: 100 800;
+    font-display: swap;
+    src: url("fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
 
-    --sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
-    --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+:root {
+    /* Pearl paper and graphite ink. */
+    --ink: #161718;
+    --muted: #5c5e62;
+    --line: #d9d7d0;
+    --page: #eeede9;
+    --card: #f7f6f3;
+    --brand: #74643c; /* Champagne, the one accent of the chrome. Pale and yellow, so it never reads as a state. */
+    /* State colours are at least 4:1 on the paper in this theme; the dark theme keeps the bright ones. */
+    --settled: #0c7a6c;
+    --write: #b55812;
+    --mark: #6e4fd6;
+    --compare: #c93a3f;
+    --idle: #838589;
+    /* Value ramp for the heatmap and circle: one slate blue hue, away from the four state hues and the champagne. */
+    --ramp-low: #d5dce4;
+    --ramp-mid: #5d7389;
+    --ramp-high: #1c2a38;
+    --wordmark-from: #fb8c3c; /* The brand orange, brighter than --write. */
+    /* The deck: anodised graphite with a champagne rim, dark in both themes. */
+    --dock: #18191b;
+    --dock-edge: #3a362c;
+    --dock-shadow: 0 14px 30px -14px rgb(22 23 24 / 0.5), 0 2px 6px rgb(22 23 24 / 0.2);
+    --dock-text: #d6d5d0;
+    --dock-accent: #d8c89a; /* Champagne on the dark deck, in both themes. */
+    --play: #ecebe6;
+    --on-play: #111213;
+    /* Studio light from above, and a fine neutral grain. */
+    --lamp: rgb(255 255 255 / 0.6);
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .08 0 0 0 0 .1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --paper: radial-gradient(120% 62% at 50% -10%, var(--lamp), transparent 70%), var(--grain);
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    --serif: "Newsreader", ui-serif, Georgia, "Times New Roman", serif;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --ink: #e6e9f2;
-        --muted: #8e97ad;
-        --line: #262f40;
-        --page: #0c1017;
-        --card: #131924;
-        --brand: #7f89c9;
-        --idle: #3b465c;
-        --settled: #22c3b0;
-        --write: #fb8c3c;
-        --ramp-low: #2a3a55;
-        --ramp-mid: #5b87b3;
-        --ramp-high: #d9e9fb;
-        /* Lighter than the cards, with a lit edge, so the dock still reads as the console. */
-        --dock: #26304a;
-        --dock-edge: #46557c;
-        --dock-shadow: 0 4px 14px rgb(0 0 0 / 0.55);
-        --dock-text: #b8c0d4;
-        --on-brand: #0c1017;
+        --ink: #ecebe6;
+        --muted: #9c9ea3;
+        --line: #2a2b2e;
+        --page: #0e0f10;
+        --card: #161719;
+        --brand: #d8c89a;
+        --idle: #45474c;
+        --settled: #3fb8a0;
+        --write: #f0883e;
+        --mark: #9a7cf0;
+        --compare: #f0565b;
+        --ramp-low: #1f2a35;
+        --ramp-mid: #4f6a82;
+        --ramp-high: #d9e4ee;
+        /* Lighter than the paper, with a lit champagne edge, so the dock still reads as the console. */
+        --dock: #1d1e21;
+        --dock-edge: #4a4536;
+        --dock-shadow: 0 16px 34px -14px rgb(0 0 0 / 0.85), 0 2px 8px rgb(0 0 0 / 0.5);
+        --lamp: rgb(216 200 154 / 0.06);
+        --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .92 0 0 0 0 .9 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 }
 
@@ -53,34 +87,39 @@
 
 body {
     margin: 0;
-    background: var(--page);
+    background: var(--paper), var(--page);
+    background-attachment: fixed; /* Fixed, so the sticky race player lines up with the paper behind it. */
     color: var(--ink);
-    font: 15px/1.45 var(--sans);
+    font: 16px/1.45 var(--serif);
 }
 
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
 .app {
-    max-width: 1160px;
+    max-width: 1200px;
     margin: 0 auto;
-    padding: 28px 20px 40px;
+    padding: clamp(22px, 4vw, 48px) clamp(16px, 4vw, 40px) 44px;
 }
 
-/* ---- Header ---- */
+/* ---- Masthead ---- */
 
 .top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 16px;
-    margin-bottom: 18px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "mark side" "tag side";
+    align-items: end;
+    gap: 0 32px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--line);
 }
 
 .wordmark {
+    grid-area: mark;
     margin: 0;
-    font-size: 26px;
+    font-size: clamp(38px, 7vw, 76px);
     font-weight: 700;
-    letter-spacing: -0.02em;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
 }
 
 .wordmark span {
@@ -90,66 +129,142 @@ body {
     color: transparent;
 }
 
-.tagline { margin: 0; color: var(--muted); flex: 1; min-width: 240px; }
+.tagline {
+    grid-area: tag;
+    max-width: 34ch;
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: clamp(19px, 2.2vw, 26px);
+    font-style: italic;
+    line-height: 1.25;
+}
 
-.engine { display: block; font-size: 13px; }
+.side { grid-area: side; display: grid; justify-items: end; gap: 8px; text-align: right; }
+.engine { max-width: 30ch; margin: 0; color: var(--muted); font: 11px/1.5 var(--mono); letter-spacing: 0.03em; }
 
-.source { color: var(--brand); font-weight: 600; text-decoration: none; }
-.source:hover { text-decoration: underline; }
+.source {
+    color: var(--brand);
+    font-weight: 600;
+    text-decoration: underline 1px color-mix(in srgb, var(--brand) 35%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.16s;
+}
+.source:hover { text-decoration-color: currentColor; }
 
-/* ---- Settings bar ---- */
+/* ---- Settings rule ---- */
 
 .settings {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 14px;
-    padding: 12px 14px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
+    gap: 10px 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
 }
 
 .field { display: inline-flex; align-items: center; gap: 8px; }
 
+/* Engraved panel lettering. */
 .label {
     color: var(--muted);
-    font-size: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
 }
 
 select, .button, .segment {
     font: inherit;
-    font-size: 14px;
+    font-family: var(--mono);
+    font-size: 13px;
     color: var(--ink);
-    background: var(--card);
+    background: transparent;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 6px;
 }
 
+select, .button { transition: border-color 0.16s, background-color 0.16s, transform 0.12s var(--ease); }
 select { padding: 6px 10px; }
 #algorithm { min-width: 9.5rem; } /* Same width before and after the names load. */
 
-.range input { width: 110px; accent-color: var(--brand); }
-.tuning { display: contents; } /* Size and speed sit in the bar; phones fold them behind #tune. */
+.tuning { display: contents; } /* Size and speed sit in the rule; phones fold them behind #tune. */
 .tune-toggle { display: none; }
-.tune-toggle svg { width: 12px; height: 12px; margin-left: 4px; fill: none; stroke: currentColor; stroke-width: 2; vertical-align: -1px; }
+.tune-toggle svg { width: 12px; height: 12px; margin-left: 4px; fill: none; stroke: currentColor; stroke-width: 2; vertical-align: -1px; transition: transform 0.2s var(--ease); }
 .tune-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .range output { min-width: 3ch; text-align: right; color: var(--brand); font-weight: 600; }
 
-.segment { display: inline-flex; overflow: hidden; }
+/* Ranges: a thin track that fills up to the thumb. --p is set by app.js. */
+input[type="range"] {
+    --fill: var(--brand);
+    --rest: var(--line);
+    --p: 0%;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--fill) var(--p), var(--rest) var(--p));
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--thumb, var(--ink));
+    box-shadow: 0 0 0 2px var(--ring, var(--page)), 0 1px 4px rgb(0 0 0 / 0.35);
+    transition: transform 0.15s var(--ease);
+}
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--rest); }
+input[type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--fill); }
+input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--thumb, var(--ink));
+    box-shadow: 0 0 0 2px var(--ring, var(--page)), 0 1px 4px rgb(0 0 0 / 0.35);
+    transition: transform 0.15s var(--ease);
+}
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.35); }
+input[type="range"]:active::-moz-range-thumb { transform: scale(1.35); }
+.range input { width: 96px; }
+
+/* The segment: a pill of ink slides under the pressed name. Without the script it just fills the button. */
+.segment { position: relative; display: inline-flex; overflow: hidden; }
 .segment button {
+    position: relative;
+    z-index: 1;
     font: inherit;
-    font-size: 14px;
+    font-size: 13px;
     border: 0;
     background: none;
     color: var(--muted);
     padding: 6px 12px;
     cursor: pointer;
+    transition: color 0.2s, transform 0.12s var(--ease);
 }
-.segment button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.segment.has-thumb::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--thumb-w, 0);
+    transform: translateX(var(--thumb-x, 0));
+    background: var(--ink);
+    transition: transform 0.3s var(--ease), width 0.3s var(--ease);
+}
+.segment button[aria-pressed="true"] { color: var(--page); }
+.segment:not(.has-thumb) button[aria-pressed="true"] { background: var(--ink); }
+.segment button:hover:not([aria-pressed="true"]):not(:disabled) { color: var(--ink); }
 .segment button:focus-visible { outline-offset: -2px; } /* The segment clips anything outside it. */
 
 .actions { display: inline-flex; gap: 8px; margin-left: auto; }
@@ -166,51 +281,71 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
     outline-offset: 2px;
 }
 
+/* Every press sinks a little, like a key. The keyboard shortcuts press the same buttons (.is-pressed). */
+.button:not(:disabled):active, .segment button:not(:disabled):active { transform: translateY(1px) scale(0.97); }
+
 button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default; }
 .button:disabled:hover { border-color: var(--line); }
 .icon:disabled:hover { background: none; color: inherit; }
-.icon.big:disabled:hover { background: var(--brand); color: var(--on-brand); filter: none; }
-/* The segment's rounded corners would cut the focus ring of its end buttons. */
-.segment button:first-child { border-radius: 10px 0 0 10px; }
-.segment button:last-child { border-radius: 0 10px 10px 0; }
+.icon.big:disabled:hover { background: var(--play); color: var(--on-play); filter: none; }
 
-/* ---- Single view ---- */
-
-.stage {
-    margin-top: 14px;
-    padding: 14px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
+/* Play backwards at step 0: nothing to play back. Still focusable, so it does not drop the focus when a run ends there. */
+#reverse[aria-disabled="true"], #reverse[aria-disabled="true"]:hover, #reverse[aria-disabled="true"]:active {
+    background: none;
+    color: inherit;
+    filter: none;
+    opacity: 0.4;
+    cursor: default;
+    transform: none;
 }
 
-#stage { display: block; width: 100%; height: 340px; }
+/* ---- Single view: the figure ---- */
+
+.plate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 14px;
+    margin-top: 24px;
+}
+.plate h2 { margin: 0; font-size: clamp(22px, 3vw, 30px); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; }
+.plate .cx { margin-left: auto; color: var(--muted); font-size: 12px; }
+.plate sup { line-height: 0; }
+
+.stage { position: relative; margin-top: 8px; }
+
+#stage { display: block; width: 100%; height: clamp(300px, 54vh, 540px); }
 .loading #stage { opacity: 0.55; } /* The skeleton: idle bars until the engine is ready. */
 
 .load-error { padding: 24px 6px; text-align: center; }
 .load-error p { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 16px; }
 
-.player { --icon: 32px; margin-top: 10px; }
+/* Named for view transitions. The Race channels have names of their own, and without one here the browser paints
+   their groups over the page snapshot, so the charts would cover the dock while the view changes. */
+.player { --icon: 32px; margin-top: 14px; view-transition-name: player; }
 
-/* Only the race sticks it to the bottom, so the run can be driven while scrolling through the cards.
-   With one algorithm it sits under the stage, where sticking would cover the chart on short screens. */
+/* Only the race sticks it to the bottom, so the run can be driven while scrolling through the channels.
+   With one algorithm it sits under the figure, where sticking would cover the chart on short screens. */
 .racing .player {
     position: sticky;
     bottom: 0;
     z-index: 1;
     padding-bottom: 6px;
-    background: var(--page);
+    background: var(--paper), var(--page);
+    background-attachment: fixed;
 }
 
 .dock {
+    --flash: var(--dock-accent);
     display: flex;
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
-    background: var(--dock);
+    /* A brushed faceplate: a slight lift at the top, a lit top edge and the champagne rim. */
+    background: linear-gradient(180deg, color-mix(in srgb, var(--dock), #fff 5%), var(--dock) 60%);
     color: var(--dock-text);
-    border-radius: 12px;
-    box-shadow: inset 0 0 0 1px var(--dock-edge), var(--dock-shadow);
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px var(--dock-edge), inset 0 1px 0 1px rgb(255 255 255 / 0.05), var(--dock-shadow);
 }
 
 .hint {
@@ -225,9 +360,18 @@ button:disabled, select:disabled, input:disabled { opacity: 0.5; cursor: default
     color: var(--muted);
     font-size: 13px;
 }
-#rewind { color: var(--ink); font-weight: 600; }
+#rewind { color: var(--ink); font-weight: 600; font-style: italic; }
 .keys { margin-left: auto; }
-kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-family: var(--mono); font-size: 12px; }
+/* Typewriter keys: a deeper bottom edge. */
+kbd {
+    padding: 0 5px;
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--card);
+    font-family: var(--mono);
+    font-size: 11px;
+}
 
 .icon {
     display: inline-grid;
@@ -236,20 +380,27 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
     height: var(--icon);
     padding: 0;
     border: 0;
-    border-radius: 8px;
+    border-radius: 6px;
     background: none;
     color: inherit;
     cursor: pointer;
+    transition: transform 0.12s var(--ease), background-color 0.16s, color 0.16s, box-shadow 0.16s, filter 0.16s;
 }
 .icon:hover { background: rgb(255 255 255 / 0.08); color: #fff; }
 .icon svg { width: 16px; height: 16px; fill: currentColor; }
-.icon.big { background: var(--brand); color: var(--on-brand); }
-.icon.big:hover { background: var(--brand); color: var(--on-brand); filter: brightness(1.12); }
+.icon:not(:disabled):active, .icon.is-pressed { transform: translateY(1px) scale(0.94); }
+/* Play is the pearl key on the faceplate, and it goes down like one. */
+.icon.big { background: var(--play); color: var(--on-play); }
+.icon.big:hover { background: var(--play); color: var(--on-play); filter: brightness(1.06); }
 .icon.big svg { width: 20px; height: 20px; }
-/* Play backwards is Play's twin: the same size and glyph, outlined where Play is filled. */
-.icon.big.ghost { background: none; color: inherit; box-shadow: inset 0 0 0 1.5px var(--brand); }
+.icon.big:not(:disabled):active, .icon.big.is-pressed { transform: translateY(1px) scale(0.95); box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.35); }
+/* Play backwards is Play's twin: the same size and glyph, ringed in champagne where Play is filled. */
+.icon.big.ghost { background: none; color: inherit; box-shadow: inset 0 0 0 1.5px var(--dock-accent); }
 .icon.big.ghost:hover, .icon.big.ghost:disabled:hover { background: rgb(255 255 255 / 0.08); color: #fff; filter: none; }
 .icon.big.ghost:disabled:hover { background: none; color: inherit; }
+.icon.big.ghost:not(:disabled):active, .icon.big.ghost.is-pressed {
+    box-shadow: inset 0 0 0 1.5px var(--dock-accent), inset 0 2px 5px rgb(0 0 0 / 0.4);
+}
 
 .icon .when-playing,
 .playing-forward #dock-play .when-paused,
@@ -269,12 +420,27 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
 
 .track { display: contents; } /* Phones put the scrub bar and the readout on their own row. */
 
-#scrub { flex: 1; min-width: 60px; margin: 0 8px; accent-color: var(--settled); }
+/* The scrub bar is a tape: it fills with the settled colour as the run goes on. */
+#scrub {
+    --fill: var(--settled);
+    --rest: rgb(255 255 255 / 0.16);
+    --thumb: var(--play);
+    --ring: var(--dock);
+    flex: 1;
+    min-width: 60px;
+    margin: 0 8px;
+}
 
 .readout { display: grid; justify-items: end; line-height: 1.25; white-space: nowrap; }
 .position { font-size: 13px; }
 /* A fixed width, so the scrub bar does not move as the next operation changes. */
 .next { min-width: 13ch; min-height: 1.25em; font-size: 12px; text-align: right; }
+
+/* A manual step flashes the numbers it changes, once. The script adds .tick; running play never does. */
+.tick { animation: tick 0.24s var(--ease); }
+@keyframes tick {
+    from { color: var(--flash, var(--brand)); transform: translateY(-1px); }
+}
 
 .sr-only {
     position: absolute;
@@ -286,25 +452,24 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
     white-space: nowrap;
 }
 
-.about { margin: 12px 2px 0; color: var(--muted); }
+/* The figure's caption. */
+.about { max-width: 68ch; margin: 26px 0 0; color: var(--muted); font-size: 17px; }
 .about strong { color: var(--ink); }
 .about sup { line-height: 0; }
 
-/* ---- Race ---- */
+/* ---- Race: a mixing desk ---- */
 
 .grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 14px;
+    margin-top: 10px;
+    overflow: hidden; /* Clips the outer hairlines, so only the rules between channels remain. */
 }
 
 .card {
-    padding: 10px 12px 8px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    padding: 14px 16px 10px;
+    box-shadow: -1px 0 0 var(--line), 0 -1px 0 var(--line);
+    transition: box-shadow 0.25s var(--ease);
 }
 
 .card h2 {
@@ -312,22 +477,23 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
     justify-content: space-between;
     align-items: center;
     gap: 8px;
+    min-height: 30px;
     margin: 0 0 8px;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
 }
 
 .rank {
-    padding: 1px 7px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
     color: var(--muted);
-    font-size: 12px;
-    font-weight: 600;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
     white-space: nowrap;
 }
+/* The place, once the run is over. */
+.rank.done { color: var(--ink); font: italic 600 26px/1 var(--serif); letter-spacing: -0.01em; }
 
-.card canvas { display: block; width: 100%; height: 130px; }
+.card canvas { display: block; width: 100%; height: 140px; }
 .card .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Race only. It sits in the player, so the result stays in view at the finish. The height is reserved,
@@ -347,23 +513,18 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
 .card-stats { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
 .card-stats span { display: block; }
 
-/* The winner: a 2px border, the soft ring and a filled chip. */
-.card.winner { border-color: var(--mark); box-shadow: 0 0 0 1px var(--mark), 0 0 0 4px color-mix(in srgb, var(--mark) 25%, transparent); }
-.card.winner .rank { background: var(--ink); border-color: var(--ink); color: var(--page); }
+/* The winner: a violet underline with a soft glow rising from it. */
+.card.winner {
+    box-shadow:
+        -1px 0 0 var(--line),
+        0 -1px 0 var(--line),
+        inset 0 -2px 0 var(--mark),
+        inset 0 -28px 30px -24px color-mix(in srgb, var(--mark) 38%, transparent);
+}
+.card.winner .rank.done { color: var(--mark); }
 
 @media (max-width: 900px) {
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 560px) {
-    /* Two columns of compact cards, so most of the race is in view: the name, the chart and the steps. */
-    .grid { gap: 8px; margin-top: 10px; }
-    .card { padding: 8px 8px 6px; }
-    .card h2 { margin-bottom: 6px; font-size: 13px; }
-    .rank { padding: 0 5px; font-size: 11px; }
-    .card canvas { height: 70px; }
-    .card-stats { margin-top: 4px; }
-    .card-stats span:not(.steps) { display: none; }
 }
 
 /* ---- Credit ---- */
@@ -373,29 +534,29 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
     flex-wrap: wrap;
     align-items: center;
     gap: 0 8px;
-    margin-top: 28px;
+    margin-top: 32px;
     padding-top: 14px;
     border-top: 1px solid var(--line);
     color: var(--muted);
-    font-size: 13px;
+    font-size: 14px;
 }
 .credit i { font-style: normal; }
 .credit nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
 
-/* ---- Footer ---- */
+/* ---- Legend and meters ---- */
 
 .foot {
     display: flex;
     flex-wrap: wrap;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 8px 20px;
-    margin-top: 8px;
+    gap: 14px 28px;
+    margin-top: 18px;
     color: var(--muted);
-    font-size: 13px;
 }
 
-.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
-.swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; vertical-align: -1px; }
 .swatch.compare { background: var(--compare); }
 .swatch.write { background: var(--write); }
 .swatch.mark { background: var(--mark); }
@@ -405,19 +566,53 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
 .legend-values, .by-value .legend-settled { display: none; }
 .by-value .legend-values { display: list-item; }
 
-.counters { margin: 0; white-space: pre; }
+/* The counters as gauges: the figure big, its engraved name above. */
+.meters { display: flex; gap: 6px 32px; margin: 0; }
+.meter { display: grid; gap: 4px; min-width: 7ch; margin: 0; }
+.meter .label { font-size: 10px; }
+.meter b { color: var(--ink); font-size: clamp(22px, 3vw, 32px); font-weight: 500; line-height: 1; letter-spacing: -0.03em; }
+.meter.race-only, .racing .meter.single-only { display: none; }
+.racing .meter.race-only { display: grid; }
 
 [hidden] { display: none !important; }
 
 /* No engine: only the message, Reload and the link to the repository remain. */
-.failed .settings, .failed .player, .failed .foot, .failed .about, .failed .credit { display: none; }
+.failed .settings, .failed .player, .failed .foot, .failed .about, .failed .credit, .failed .plate { display: none; }
+
+/* ---- Motion ---- */
+
+/* The page settles in once, in order, on load. body.intro is dropped by app.js, so a mode switch never replays it. */
+@media (prefers-reduced-motion: no-preference) {
+    .intro .top, .intro .settings, .intro #single, .intro #race, .intro .player, .intro .foot, .intro .about, .intro .credit {
+        animation: rise 0.7s var(--ease) backwards;
+    }
+    .intro .settings { animation-delay: 0.06s; }
+    .intro #single, .intro #race { animation-delay: 0.12s; }
+    .intro .player { animation-delay: 0.2s; }
+    .intro .foot { animation-delay: 0.26s; }
+    .intro .about, .intro .credit { animation-delay: 0.32s; }
+
+    /* Changing the view or the mode: the old picture leaves, the new one rises. */
+    ::view-transition-old(root) { animation: 140ms cubic-bezier(0.2, 0.8, 0.2, 1) both fade-out; }
+    ::view-transition-new(root) { animation: 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both rise; }
+    /* The race channels reorder by place at the finish, and glide there. */
+    ::view-transition-group(*) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    /* The dock only moves into place. It never fades, because a half transparent dock shows the charts behind it. */
+    ::view-transition-old(player) { display: none; }
+    ::view-transition-new(player) { animation: none; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes fade-out { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+}
 
 @media (max-width: 720px) {
     .app { padding: 18px 12px 32px; }
     .actions { margin-left: 0; }
     .range input { width: 90px; }
     #stage { height: 240px; }
-    .stage { padding: 10px; }
 }
 
 /* Touch targets of at least 44px on phones and touch screens. */
@@ -429,17 +624,20 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
 }
 
 @media (max-width: 560px) {
-    /* A short header and compact settings, so the chart and the player fit on the first screen. */
-    .top { align-items: center; margin-bottom: 8px; }
-    .top .source { order: -1; margin-left: auto; }
+    /* A short masthead and compact settings, so the chart and the player fit on the first screen. */
+    .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-bottom: 12px; }
+    .side { display: contents; }
     .wordmark { order: -2; }
-    .tagline { flex-basis: 100%; }
+    .top .source { order: -1; margin-left: auto; }
+    .tagline { flex-basis: 100%; margin-top: 0; }
+    .engine { flex-basis: 100%; max-width: none; text-align: left; }
+    .plate { margin-top: 14px; }
     .summary { min-height: 2.9em; font-size: 13px; gap: 0 20px; } /* Two lines: the waiting sentence, or the two ends. */
-    .settings { gap: 8px; padding: 10px; }
+    .settings { gap: 8px; padding: 10px 0; }
     .actions { display: contents; }
     .settings > .field { flex: 1; }
     .settings select { flex: 1; min-width: 0; }
-    /* The select names the algorithm by itself; the label stays for screen readers. */
+    /* The select names the algorithm by itself; the label stays for screen readers only. */
     .algorithm .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .segment button { padding: 6px 10px; }
     #shuffle { order: 1; margin-left: auto; }
@@ -459,11 +657,23 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; font-fa
     .dock { flex-wrap: wrap; justify-content: center; }
     .track { display: flex; align-items: center; gap: 8px; order: -1; flex-basis: 100%; }
     #scrub { min-width: 0; margin: 0; }
-    .foot, .legend { gap: 4px 12px; }
-    .foot { font-size: 12px; }
+    .foot { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .legend { gap: 4px 12px; font-size: 13px; }
+    .meters { gap: 4px 24px; }
+    .meter b { font-size: 22px; }
+    .about { margin-top: 18px; font-size: 16px; }
     /* Two clean rows: the facts, then the links. No separator is left hanging at the end of a row. */
     .credit .join { display: none; }
     .credit nav { flex-basis: 100%; }
+
+    /* Two columns of compact channels, so most of the race is in view: the name, the chart and the steps. */
+    .card { padding: 10px 8px 6px; }
+    .card h2 { min-height: 24px; margin-bottom: 6px; font-size: 13px; }
+    .rank { font-family: inherit; font-size: 11px; }
+    .rank.done { font-size: 18px; }
+    .card canvas { height: 70px; }
+    .card-stats { margin-top: 4px; }
+    .card-stats span:not(.steps) { display: none; }
 }
 
 @media (max-width: 360px) {

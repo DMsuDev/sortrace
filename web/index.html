@@ -7,16 +7,21 @@
     <meta name="description" content="Watch eight sorting algorithms run in your browser as bars, a heatmap or a circle, and drag any run backwards. Powered by the Sortrace C++ library compiled to WebAssembly.">
     <meta name="color-scheme" content="light dark">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='9' width='3' height='6' rx='1' fill='%2322c3b0'/%3E%3Crect x='6.5' y='5' width='3' height='10' rx='1' fill='%23fb8c3c'/%3E%3Crect x='12' y='1' width='3' height='14' rx='1' fill='%23885ef6'/%3E%3C/svg%3E">
+    <link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/newsreader-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
     <script type="module" src="app.js"></script>
 </head>
-<body>
+<body class="intro">
     <main class="app">
         <header class="top">
             <h1 class="wordmark mono">sort<span>race</span></h1>
-            <p class="tagline">Sorting algorithms, recorded once and replayed in both directions.
-                <span class="engine">This page runs the Sortrace C++23 library, compiled to WebAssembly.</span></p>
-            <a class="source" href="https://github.com/DMsuDev/sortrace">Source on GitHub</a>
+            <p class="tagline">Sorting algorithms, recorded once and replayed in both directions.</p>
+            <div class="side">
+                <p class="engine">This page runs the Sortrace C++23 library, compiled to WebAssembly.</p>
+                <a class="source" href="https://github.com/DMsuDev/sortrace">Source on GitHub</a>
+            </div>
         </header>
 
         <section class="settings" aria-label="Settings">
@@ -53,6 +58,10 @@
         </section>
 
         <section id="single" aria-label="Single algorithm">
+            <div class="plate">
+                <h2 id="fig-name">Quick Sort</h2>
+                <span class="cx mono" id="fig-complexity"></span>
+            </div>
             <div class="stage loading">
                 <canvas id="stage" role="img" aria-label="The values being sorted"></canvas>
                 <div class="load-error" id="load-error" role="alert" hidden>
@@ -64,6 +73,9 @@
         </section>
 
         <section id="race" aria-label="Race of every algorithm" hidden>
+            <div class="plate">
+                <h2>Eight algorithms, one input</h2>
+            </div>
             <div class="grid" id="grid"></div>
         </section>
 
@@ -110,7 +122,13 @@
                 <li class="legend-settled"><i class="swatch settled"></i>In final place</li>
                 <li class="legend-values"><i class="swatch values"></i>Value, low to high</li>
             </ul>
-            <p class="counters mono" id="counters"></p>
+            <!-- The plain text is read out by the live region; the meters are its picture. -->
+            <p class="sr-only" id="counters"></p>
+            <div class="meters" aria-hidden="true">
+                <p class="meter single-only"><span class="label">Comparisons</span><b class="mono" id="m-compare">0</b></p>
+                <p class="meter single-only"><span class="label">Swaps and writes</span><b class="mono" id="m-moves">0</b></p>
+                <p class="meter race-only"><span class="label">Finished</span><b class="mono" id="m-finished">0 / 8</b></p>
+            </div>
         </div>
 
         <p class="about" id="about">Loading the WebAssembly module...</p>
