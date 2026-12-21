@@ -18,12 +18,16 @@ on:
     paths:
       - "include/**"
       - "web/**"
+      - "!web/*.md" # Design notes only; they are not published. Two forms, because ** may not match a file directly in web/.
+      - "!web/**/*.md"
       - ".github/workflows/pages.yml"
 
   pull_request:
     paths:
       - "include/**"
       - "web/**"
+      - "!web/*.md"
+      - "!web/**/*.md"
       - ".github/workflows/pages.yml"
 
   workflow_dispatch:
@@ -56,6 +60,7 @@ jobs:
         run: |
           mkdir _site
           cp web/index.html web/style.css web/views.js web/app.js _site/
+          cp -r web/fonts _site/fonts
           cp -r web/dist _site/dist
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

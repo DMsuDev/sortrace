@@ -7,80 +7,139 @@
     <meta name="description" content="Watch eight sorting algorithms run in your browser as bars, a heatmap or a circle, and drag any run backwards. Powered by the Sortrace C++ library compiled to WebAssembly.">
     <meta name="color-scheme" content="light dark">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='9' width='3' height='6' rx='1' fill='%2322c3b0'/%3E%3Crect x='6.5' y='5' width='3' height='10' rx='1' fill='%23fb8c3c'/%3E%3Crect x='12' y='1' width='3' height='14' rx='1' fill='%23885ef6'/%3E%3C/svg%3E">
+    <link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/newsreader-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
     <script type="module" src="app.js"></script>
 </head>
-<body>
+<body class="intro">
     <main class="app">
         <header class="top">
             <h1 class="wordmark mono">sort<span>race</span></h1>
             <p class="tagline">Sorting algorithms, recorded once and replayed in both directions.</p>
-            <a class="source" href="https://github.com/DMsuDev/sortrace">Source on GitHub</a>
+            <div class="side">
+                <p class="engine">This page runs the Sortrace C++23 library, compiled to WebAssembly.</p>
+                <a class="source" href="https://github.com/DMsuDev/sortrace">Source on GitHub</a>
+            </div>
         </header>
 
         <section class="settings" aria-label="Settings">
-            <label class="field">
+            <label class="field algorithm">
                 <span class="label">Algorithm</span>
                 <select id="algorithm" disabled></select>
             </label>
             <div class="segment" id="view" role="group" aria-label="View">
-                <button type="button" data-view="bars" aria-pressed="true">Bars</button>
-                <button type="button" data-view="heatmap" aria-pressed="false">Heatmap</button>
-                <button type="button" data-view="circle" aria-pressed="false">Circle</button>
+                <button type="button" data-view="bars" aria-pressed="true" disabled>Bars</button>
+                <button type="button" data-view="heatmap" aria-pressed="false" disabled>Heatmap</button>
+                <button type="button" data-view="circle" aria-pressed="false" disabled>Circle</button>
             </div>
-            <label class="field range">
-                <span class="label">Size</span>
-                <input type="range" id="size" min="8" max="256" value="96">
-                <output id="size-value" class="mono" for="size">96</output>
-            </label>
-            <label class="field range">
-                <span class="label">Speed</span>
-                <input type="range" id="speed" min="1" max="100" value="45">
-                <output id="speed-value" class="mono" for="speed">45</output>
-            </label>
+            <button type="button" class="button tune-toggle" id="tune" aria-expanded="false" aria-controls="tuning" disabled>Size and speed
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+            <div class="tuning" id="tuning">
+                <label class="field range">
+                    <span class="label">Size</span>
+                    <input type="range" id="size" min="8" max="256" value="96" disabled>
+                    <output id="size-value" class="mono" for="size">96</output>
+                </label>
+                <label class="field range">
+                    <span class="label">Speed</span>
+                    <input type="range" id="speed" min="1" max="100" value="45" disabled>
+                    <output id="speed-value" class="mono" for="speed">45</output>
+                </label>
+            </div>
             <div class="actions">
-                <button type="button" class="button" id="shuffle">Shuffle</button>
-                <button type="button" class="button primary" id="play">Play</button>
-                <button type="button" class="button" id="mode" aria-pressed="false">Race</button>
+                <button type="button" class="button" id="shuffle" disabled>Shuffle</button>
+                <div class="segment" id="mode" role="group" aria-label="Mode">
+                    <button type="button" data-mode="single" aria-pressed="true" disabled>Single</button>
+                    <button type="button" data-mode="race" aria-pressed="false" disabled>Race</button>
+                </div>
             </div>
         </section>
 
         <section id="single" aria-label="Single algorithm">
-            <div class="stage">
+            <div class="plate">
+                <h2 id="fig-name">Quick Sort</h2>
+                <span class="cx mono" id="fig-complexity"></span>
+            </div>
+            <div class="stage loading">
                 <canvas id="stage" role="img" aria-label="The values being sorted"></canvas>
+                <div class="load-error" id="load-error" role="alert" hidden>
+                    <p><strong>The sorting engine could not load.</strong> It needs WebAssembly. Check your connection and reload, or try a current browser.</p>
+                    <p><button type="button" class="button" id="reload">Reload</button>
+                        <a class="source" href="https://github.com/DMsuDev/sortrace">View Sortrace on GitHub</a></p>
+                </div>
             </div>
-            <div class="dock" aria-label="Player">
-                <button type="button" class="icon" id="start" aria-label="Go to start" title="Go to start (Home)">
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="2" height="10" rx="1"/><path d="M13 3.5v9L5.5 8z"/></svg>
-                </button>
-                <button type="button" class="icon" id="back" aria-label="Step back" title="Step back (Left)">
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5v9L3 8z"/><rect x="11.5" y="3" width="2" height="10" rx="1"/></svg>
-                </button>
-                <button type="button" class="icon big" id="dock-play" aria-label="Play" title="Play or pause (Space)">
-                    <svg viewBox="0 0 16 16" aria-hidden="true" class="when-paused"><path d="M4.5 2.5v11L13 8z"/></svg>
-                    <svg viewBox="0 0 16 16" aria-hidden="true" class="when-playing"><rect x="3.5" y="3" width="3" height="10" rx="1"/><rect x="9.5" y="3" width="3" height="10" rx="1"/></svg>
-                </button>
-                <button type="button" class="icon" id="forward" aria-label="Step forward" title="Step forward (Right)">
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="2" height="10" rx="1"/><path d="M6 3.5v9L13 8z"/></svg>
-                </button>
-                <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Position in the run">
-                <span class="position mono" id="position">0 / 0</span>
-            </div>
-            <p class="about" id="about">Loading the WebAssembly module...</p>
         </section>
 
         <section id="race" aria-label="Race of every algorithm" hidden>
+            <div class="plate">
+                <h2>Eight algorithms, one input</h2>
+            </div>
             <div class="grid" id="grid"></div>
         </section>
 
-        <footer class="foot">
+        <div class="player">
+            <p class="summary" id="summary"></p>
+            <div class="dock" role="group" aria-label="Player">
+                <button type="button" class="icon" id="start" aria-label="Go to start" title="Go to start (Home)" disabled>
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="2" height="10" rx="1"/><path d="M13 3.5v9L5.5 8z"/></svg>
+                </button>
+                <button type="button" class="icon" id="back" aria-label="Step back" title="Step back (Left)" disabled>
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5v9L3 8z"/><rect x="11.5" y="3" width="2" height="10" rx="1"/></svg>
+                </button>
+                <button type="button" class="icon big ghost" id="reverse" aria-label="Play backwards" title="Play backwards (Shift+Space)" disabled>
+                    <svg viewBox="0 0 16 16" aria-hidden="true" class="when-paused"><path d="M11.5 2.5v11L3 8z"/></svg>
+                    <svg viewBox="0 0 16 16" aria-hidden="true" class="when-playing"><rect x="3.5" y="3" width="3" height="10" rx="1"/><rect x="9.5" y="3" width="3" height="10" rx="1"/></svg>
+                </button>
+                <button type="button" class="icon big" id="dock-play" aria-label="Play" title="Play or pause (Space)" disabled>
+                    <svg viewBox="0 0 16 16" aria-hidden="true" class="when-paused"><path d="M4.5 2.5v11L13 8z"/></svg>
+                    <svg viewBox="0 0 16 16" aria-hidden="true" class="when-playing"><rect x="3.5" y="3" width="3" height="10" rx="1"/><rect x="9.5" y="3" width="3" height="10" rx="1"/></svg>
+                </button>
+                <button type="button" class="icon" id="forward" aria-label="Step forward" title="Step forward (Right)" disabled>
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="2" height="10" rx="1"/><path d="M6 3.5v9L13 8z"/></svg>
+                </button>
+                <div class="track">
+                    <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Position in the run" disabled>
+                    <span class="readout mono">
+                        <span class="position" id="position">0 / 0</span>
+                        <span class="next" id="next"></span>
+                    </span>
+                </div>
+            </div>
+            <p class="hint">
+                <span id="rewind" role="status"></span>
+                <span class="keys"><kbd>Space</kbd> play or pause · <kbd>Shift</kbd> <kbd>Space</kbd> backwards · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>Home</kbd> start</span>
+            </p>
+            <p class="sr-only" id="announce" aria-live="polite"></p>
+        </div>
+
+        <div class="foot">
             <ul class="legend" aria-label="Legend">
                 <li><i class="swatch compare"></i>Comparing</li>
                 <li><i class="swatch write"></i>Swap or write</li>
                 <li><i class="swatch mark"></i>Pivot or minimum</li>
-                <li><i class="swatch settled"></i>In final place</li>
+                <li class="legend-settled"><i class="swatch settled"></i>In final place</li>
+                <li class="legend-values"><i class="swatch values"></i>Value, low to high</li>
             </ul>
-            <p class="counters mono" id="counters"></p>
+            <!-- The plain text is read out by the live region; the meters are its picture. -->
+            <p class="sr-only" id="counters"></p>
+            <div class="meters" aria-hidden="true">
+                <p class="meter single-only"><span class="label">Comparisons</span><b class="mono" id="m-compare">0</b></p>
+                <p class="meter single-only"><span class="label">Swaps and writes</span><b class="mono" id="m-moves">0</b></p>
+                <p class="meter race-only"><span class="label">Finished</span><b class="mono" id="m-finished">0 / 8</b></p>
+            </div>
+        </div>
+
+        <p class="about" id="about">Loading the WebAssembly module...</p>
+
+        <footer class="credit">
+            <span>Sortrace C++23 · Header-only · MIT</span><i class="join" aria-hidden="true">·</i>
+            <nav aria-label="Sortrace">
+                <a class="source" href="https://github.com/DMsuDev/sortrace">GitHub</a><i aria-hidden="true">·</i>
+                <a class="source" href="https://github.com/DMsuDev/sortrace#quick-start">Quick Start</a><i aria-hidden="true">·</i>
+                <a class="source" href="https://github.com/DMsuDev/sortrace/blob/main/docs/INSTALL.md">Installation</a>
+            </nav>
         </footer>
 
         <noscript><p class="about">This page needs JavaScript and WebAssembly.</p></noscript>
