@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sortrace: watch sorting algorithms, forwards and backwards</title>
-    <meta name="description" content="Watch eight sorting algorithms run in your browser as bars, a heatmap or a circle, and drag any run backwards. Powered by the Sortrace C++ library compiled to WebAssembly.">
+    <meta name="description" content="Watch every built-in sorting algorithm run in your browser as bars, a heatmap or a circle, and drag any run backwards. Powered by the Sortrace C++ library compiled to WebAssembly.">
     <meta name="color-scheme" content="light dark">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='9' width='3' height='6' rx='1' fill='%2322c3b0'/%3E%3Crect x='6.5' y='5' width='3' height='10' rx='1' fill='%23fb8c3c'/%3E%3Crect x='12' y='1' width='3' height='14' rx='1' fill='%23885ef6'/%3E%3C/svg%3E">
     <link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -74,7 +74,7 @@
 
         <section id="race" aria-label="Race of every algorithm" hidden>
             <div class="plate">
-                <h2>Eight algorithms, one input</h2>
+                <h2 id="race-title">Every algorithm, one input</h2>
             </div>
             <div class="grid" id="grid"></div>
         </section>
@@ -127,7 +127,7 @@
             <div class="meters" aria-hidden="true">
                 <p class="meter single-only"><span class="label">Comparisons</span><b class="mono" id="m-compare">0</b></p>
                 <p class="meter single-only"><span class="label">Swaps and writes</span><b class="mono" id="m-moves">0</b></p>
-                <p class="meter race-only"><span class="label">Finished</span><b class="mono" id="m-finished">0 / 8</b></p>
+                <p class="meter race-only"><span class="label">Finished</span><b class="mono" id="m-finished">0 / 0</b></p>
             </div>
         </div>
 

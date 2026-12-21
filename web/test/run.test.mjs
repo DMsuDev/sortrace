@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import createSortrace from '../dist/sortrace.js';
 
 const m = await createSortrace();
-const ALGORITHMS = 8;
+const ALGORITHMS = m.algorithms().length; // Whatever the registry holds: new algorithms are tested too.
 
 // Fixed permutation of 1..n (test data only; the page shuffles with Math.random).
 function shuffled(n, seed = 7) {
@@ -148,7 +148,8 @@ test('views survive memory growth', () => {
 
 test('algorithms() lists the registry', () => {
     const list = m.algorithms();
-    assert.equal(list.length, ALGORITHMS);
+    assert.ok(list.length > 0);
+    assert.equal(new Set(list.map((info) => info.name)).size, list.length, 'names are unique');
     assert.equal(list[0].name, 'Bubble Sort');
     for (const info of list) {
         assert.ok(info.complexity.startsWith('O('), info.complexity);

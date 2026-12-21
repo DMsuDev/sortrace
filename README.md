@@ -131,7 +131,7 @@ Bubble, Quick, Merge, Heap Sort and more. The [algorithm registry](include/sortr
 
 Eight smaller [example programs](examples/README.md) each focus on one idea, from recording and marks to JSON export.
 
-To watch the algorithms without building anything, open the [live demo](https://dmsudev.github.io/sortrace/). It runs this library in the browser through WebAssembly. You can watch a run as bars, a heatmap or a circle, race all eight algorithms side by side, and drag any run backwards. Its source is in [`web/`](web/).
+To watch the algorithms without building anything, open the [live demo](https://dmsudev.github.io/sortrace/). It runs this library in the browser through WebAssembly. You can watch a run as bars, a heatmap or a circle, race every algorithm side by side, and drag any run backwards. Its source is in [`web/`](web/).
 
 ## Documentation
 

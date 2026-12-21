@@ -66,6 +66,9 @@ try {
     throw error; // Nothing below can work without the engine.
 }
 
+// The count comes from the library's registry, so a new algorithm needs no edit on the page.
+$('race-title').textContent = `${algorithms.length} algorithms, one input`;
+
 const ui = {
     algorithm: $('algorithm'),
     view: $('view'),
@@ -441,7 +444,7 @@ function renderSingle() {
 
 function render() {
     if (app.racing) {
-        ui.next.textContent = ''; // Eight runs, eight different next operations.
+        ui.next.textContent = ''; // Every run has its own next operation.
         renderRace();
     } else {
         renderSingle();

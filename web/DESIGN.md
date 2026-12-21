@@ -329,7 +329,7 @@ Under the dock, a 13px `muted` hint line lists the keys (Space, Shift+Space, Lef
 
 ### Figure
 
-The Single view: a title line (the algorithm name and its complexity) above the stage canvas, which is a `role="img"` with an aria-label. There is no frame. In Race the title line reads "Eight algorithms, one input".
+The Single view: a title line (the algorithm name and its complexity) above the stage canvas, which is a `role="img"` with an aria-label. There is no frame. In Race the title line counts the algorithms in the registry, for example "8 algorithms, one input". The script writes it, so it follows the registry.
 
 ### Race channel
 
@@ -337,7 +337,7 @@ One per algorithm, on the page with no fill: padding 14px 16px 10px and a hairli
 
 ### Meters
 
-The counters as gauges: a 10px engraved label over a large mono figure, in a row at the right end of the legend. Single shows "Comparisons" and "Swaps and writes", Race shows "Finished" with a count out of eight. Each has a reserved width so the row does not shift.
+The counters as gauges: a 10px engraved label over a large mono figure, in a row at the right end of the legend. Single shows "Comparisons" and "Swaps and writes", Race shows "Finished" with a count out of the number of algorithms. Each has a reserved width so the row does not shift.
 
 ### Legend
 

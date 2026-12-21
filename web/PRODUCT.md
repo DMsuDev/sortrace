@@ -14,7 +14,7 @@ Secondary: people learning how sorting algorithms behave. They are welcome, but 
 
 ## Product Purpose
 
-The page at https://dmsudev.github.io/sortrace/ is a live demo of the Sortrace C++23 library. The library is compiled to WebAssembly, and the page runs its eight built-in algorithms in the browser. It demonstrates the library's central idea: a run is recorded once and can then be replayed forwards or backwards without running the algorithm again.
+The page at https://dmsudev.github.io/sortrace/ is a live demo of the Sortrace C++23 library. The library is compiled to WebAssembly, and the page runs its built-in algorithms in the browser. It demonstrates the library's central idea: a run is recorded once and can then be replayed forwards or backwards without running the algorithm again.
 
 Success means:
 
@@ -34,7 +34,7 @@ The page runs the real library. Sorting and replay happen in C++ (`web/src/bindi
 
 ## Capabilities and Constraints
 
-- Algorithms: Bubble, Cocktail, Selection, Insertion, Quick (Lomuto), Merge (bottom-up), Heap and Shell Sort. Names, complexity and descriptions come from `include/sortrace/algorithms/registry.hpp`.
+- Algorithms: every entry of `include/sortrace/algorithms/registry.hpp`, with its name, complexity and description. The page reads the list from the library at run time, so a new algorithm shows up in the selector and in Race without a change here.
 - Views: Bars, Heatmap, Circle. Controls: size (8 to 256), speed, shuffle, play, step back and forward, go to start, scrub, and a Race mode that runs every algorithm side by side.
 - Keyboard: Space plays or pauses, Left and Right step, Home goes to the start. Autoplay is off when the visitor prefers reduced motion.
 - Element states: comparing, swap or write, pivot or minimum (mark), in final place (settled). The slot state codes in `Run::states()` and `STATE` in `views.js` must match.
