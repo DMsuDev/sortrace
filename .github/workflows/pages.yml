@@ -60,6 +60,7 @@ jobs:
         run: |
           mkdir _site
           cp web/index.html web/style.css web/views.js web/app.js _site/
+          cp -r web/fonts _site/fonts
           cp -r web/dist _site/dist
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
