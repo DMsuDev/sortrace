@@ -64,9 +64,11 @@ if(PROJECT_IS_TOP_LEVEL)
   configure_package_config_file(cmake/sortraceConfig.cmake.in
     ${CMAKE_CURRENT_BINARY_DIR}/sortraceConfig.cmake
     INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/sortrace)
+  # Before 1.0 any minor release may break the API, so only the same minor version is compatible.
+  # Switch to SameMajorVersion at 1.0.
   write_basic_package_version_file(
     ${CMAKE_CURRENT_BINARY_DIR}/sortraceConfigVersion.cmake
-    VERSION ${PROJECT_VERSION} COMPATIBILITY SameMajorVersion ARCH_INDEPENDENT)
+    VERSION ${PROJECT_VERSION} COMPATIBILITY SameMinorVersion ARCH_INDEPENDENT)
   install(FILES
     ${CMAKE_CURRENT_BINARY_DIR}/sortraceConfig.cmake
     ${CMAKE_CURRENT_BINARY_DIR}/sortraceConfigVersion.cmake
