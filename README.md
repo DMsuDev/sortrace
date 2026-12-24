@@ -62,27 +62,62 @@ For `FetchContent`, `find_package`, plain headers, tests and examples, see the [
 
 ## Quick Start
 
-Sortrace works in two phases: **Record** runs the algorithm once and captures everything, then **Replay** steps through that recording without running the algorithm again.
+Sortrace works in two phases: Record runs the algorithm once and captures everything, then Replay steps through that recording without running the algorithm again.
 
 ```cpp
 #include <sortrace/sortrace.hpp>
 
+#include <iostream>
+#include <span>
+#include <vector>
+
 using namespace sortrace;
 
-// Record: run to completion
-std::vector<int> data = { 5, 2, 9, 1, 7 };
-auto recording = record<int>(AlgorithmType::QuickSort, data);
+static void print(std::span<const int> values)
+{
+    for (const int value : values)
+        std::cout << ' ' << value;
+    std::cout << '\n';
+}
 
-// Replay: step through the recording
-Playback<int> playback;
-if (playback.load(std::move(recording))) {
-    while (playback.stepForward()) {
-        draw(playback.getData(), playback.getMarks(), playback.getCurrentOperation());
+int main()
+{
+    const std::vector<int> data = { 5, 2, 9, 1, 7 };
+
+    // Record: the algorithm runs here, once.
+    Playback<int> playback;
+    if (!playback.load(record<int>(AlgorithmType::QuickSort, data)))
+        return 1;
+
+    std::cout << "start:";
+    print(playback.getData());
+
+    // Replay: read the operation first, then apply it.
+    while (const auto* next = playback.getCurrentOperation())
+    {
+        std::cout << toString(next->type) << ':';
+        playback.stepForward();
+
+        // draw(playback.getData(), playback.getMarks()); // Your renderer goes here.
+        print(playback.getData());
     }
 }
 ```
 
-`draw` stands for your renderer. Errors are reported as `std::expected` values, and logging goes through a callback you provide. [Architecture](docs/ARCHITECTURE.md#recording-and-playback) lists everything a renderer can read from a `Playback`.
+It prints the data after every operation:
+
+```text
+start: 5 2 9 1 7
+Compare: 5 2 9 1 7
+Compare: 5 2 9 1 7
+Compare: 5 2 9 1 7
+Swap: 5 2 7 1 9
+...
+MarkClear: 1 2 5 7 9
+Sorted: 1 2 5 7 9
+```
+
+Put your renderer where the `draw` comment is. `record()` throws if something fails, while `Playback::load()` returns a `std::expected`. Logging goes through a callback you provide. The [guide](docs/guide/README.md) explains [recording](docs/guide/01-record.md) and [replay](docs/guide/02-playback.md) line by line.
 
 <details>
 <summary><strong>Incremental execution inside a UI loop</strong></summary>
@@ -92,28 +127,61 @@ if (playback.load(std::move(recording))) {
 `record()` blocks until the run finishes. In a UI loop, use a `Session` instead: it spreads the work across frames, resuming where it stopped. It runs on the calling thread, and a call can exceed its time budget.
 
 ```cpp
-std::vector<int> data = { 5, 2, 9, 1, 7 };
-Playback<int> playback;
+#include <sortrace/sortrace.hpp>
 
-Session<int> session;
-session.setAlgorithm(make<int>(AlgorithmType::MergeSort));
-session.setData(data);
+#include <chrono>
+#include <iostream>
+#include <utility>
+#include <vector>
 
-// Once per frame, until it completes or reports an error.
-auto progress = session.compute(std::chrono::microseconds{ 2500 });
-if (!progress)
-    onComputeError(progress.error());
-else if (*progress == Progress::Complete)
+using namespace sortrace;
+
+int main()
 {
-    auto loaded = playback.load(session.getRecording());
-    if (!loaded)
-        onPlaybackError(loaded.error());
-    else
-        playback.play();
+    std::vector<int> data = { 5, 2, 9, 1, 7 };
+
+    Session<int> session;
+    session.setAlgorithm(make<int>(AlgorithmType::MergeSort));
+    session.setData(std::move(data));
+
+    for (;;) // One turn per frame of your UI.
+    {
+        const auto progress = session.compute(std::chrono::microseconds{ 2500 });
+        if (!progress)
+        {
+            std::cerr << "compute failed: " << toString(progress.error()) << '\n';
+            return 1;
+        }
+        if (*progress == Progress::Complete)
+            break;
+
+        // drawFrame(); // Your UI stays responsive between slices.
+    }
+
+    Playback<int> playback;
+    if (!playback.load(session.getRecording()))
+        return 1;
+
+    while (playback.stepForward())
+    {
+        // draw(playback.getData(), playback.getMarks()); // Your renderer goes here.
+    }
+
+    std::cout << "sorted:";
+    for (const int value : playback.getData())
+        std::cout << ' ' << value;
+    std::cout << "\ncomparisons: " << session.getStatistics().comparisons << '\n';
 }
 ```
 
-`onComputeError` and `onPlaybackError` stand for your application's error reporting. See [Execution](docs/ARCHITECTURE.md#execution) for how the two modes differ.
+Output:
+
+```text
+sorted: 1 2 5 7 9
+comparisons: 9
+```
+
+See [Incremental execution](docs/guide/03-session.md) for budgets, errors and the rest of `Session`.
 
 </details>
 
@@ -138,8 +206,9 @@ To watch the algorithms without building anything, open the [live demo](https://
 | Guide                                | What you will find                                    |
 | :----------------------------------- | :---------------------------------------------------- |
 | [Installation](docs/INSTALL.md)      | Integration options, tests, examples and CMake flags. |
+| [Guide](docs/guide/README.md)        | Each behaviour with a complete program, explained.    |
 | [Architecture](docs/ARCHITECTURE.md) | Recording pipeline, execution modes and guarantees.   |
-| [Marks](docs/MARKS.md)               | Tracking elements through a run.                      |
+| [Marks](docs/guide/04-marks.md)      | Tracking elements through a run.                      |
 | [Extending](docs/EXTENDING.md)       | Adding algorithms and building renderers.             |
 
 ## Contributing

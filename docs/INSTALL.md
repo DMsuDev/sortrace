@@ -2,7 +2,8 @@
   <a href="../README.md">Home</a> •
   <b>Installation</b> •
   <a href="ARCHITECTURE.md">Architecture</a> •
-  <a href="MARKS.md">Marks</a> •
+  <a href="guide/README.md">Guide</a> •
+  <a href="guide/04-marks.md">Marks</a> •
   <a href="EXTENDING.md">Extending</a>
 </p>
 

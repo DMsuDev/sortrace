@@ -2,7 +2,8 @@
   <a href="../README.md">Home</a> •
   <a href="INSTALL.md">Installation</a> •
   <b>Architecture</b> •
-  <a href="MARKS.md">Marks</a> •
+  <a href="guide/README.md">Guide</a> •
+  <a href="guide/04-marks.md">Marks</a> •
   <a href="EXTENDING.md">Extending</a>
 </p>
 
@@ -62,11 +63,13 @@ An operation records one event in the run:
 
 Fields that do not apply to an operation use `-1` for indices and a default value for values. Mark operations also carry a `MarkId`. Because operations retain the values they touch, playback can undo each one in O(1).
 
+A `Compare` yielded with `compareAux` (Merge Sort) indexes the auxiliary buffer, so the data at `indexA` may differ from `valueA`. Renderers should show the recorded values.
+
 ## Marks
 
 Marks optionally identify elements of interest, such as pivots or current minima. Playback tracks them through swaps in either direction; an overwrite leaves a mark at its existing index. Renderers may ignore marks.
 
-See [Marks](MARKS.md) for roles, identity, the lifecycle and the full behavior reference.
+See [Marks](guide/04-marks.md) for roles, identity, the lifecycle and the full behavior reference.
 
 ## Recording and Playback
 
@@ -142,12 +145,14 @@ Ordinary reads, writes to the auxiliary buffer and local computation are not cou
 
 ## Errors and logging
 
-Expected failures are returned as `std::expected` values rather than thrown:
+`Session::compute()` and `Playback::load()` return expected failures as `std::expected` values:
 
 | Call                 | Error type      | Possible values                                                  |
 | :------------------- | :-------------- | :--------------------------------------------------------------- |
 | `Session::compute()` | `ComputeError`  | `NoAlgorithm`, `NoData`, `TooLargeForBlocking`, `AlgorithmThrew` |
 | `Playback::load()`   | `PlaybackError` | `EmptyRecording`, `InvalidOperation`                             |
+
+`record()` returns a plain `Recording` and throws instead: `std::invalid_argument` for an unknown algorithm type, and whatever the algorithm or comparator throws. See [Errors and logging](guide/07-errors-logging.md).
 
 The library is **silent by default** and never asserts on missing setup. To see its diagnostics, give any `Session` or `Playback` a sink:
 
@@ -163,6 +168,6 @@ Messages are formatted only when a sink is set.
 
 <div align="center">
 
-[← Installation](INSTALL.md) &nbsp;•&nbsp; [Home](../README.md) &nbsp;•&nbsp; [Marks →](MARKS.md)
+[← Installation](INSTALL.md) &nbsp;•&nbsp; [Home](../README.md) &nbsp;•&nbsp; [Marks →](guide/04-marks.md)
 
 </div>

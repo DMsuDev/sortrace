@@ -2,13 +2,14 @@
   <a href="../README.md">Home</a> •
   <a href="INSTALL.md">Installation</a> •
   <a href="ARCHITECTURE.md">Architecture</a> •
-  <a href="MARKS.md">Marks</a> •
+  <a href="guide/README.md">Guide</a> •
+  <a href="guide/04-marks.md">Marks</a> •
   <b>Extending</b>
 </p>
 
 # Extending Sortrace
 
-There are two ways to build on Sortrace: add a sorting algorithm, or render a playback in your application. This guide covers both. How recordings work is in [Architecture](ARCHITECTURE.md), and the optional annotations algorithms can emit are in [Marks](MARKS.md).
+There are two ways to build on Sortrace: add a sorting algorithm, or render a playback in your application. This guide covers both. How recordings work is in [Architecture](ARCHITECTURE.md), and the optional annotations algorithms can emit are in [Marks](guide/04-marks.md).
 
 ## Table of Contents
 
@@ -29,7 +30,7 @@ There are two ways to build on Sortrace: add a sorting algorithm, or render a pl
 
 ## Add a sorting algorithm
 
-The example adds **Gnome Sort** to the built-in algorithm list. It takes three steps.
+The example adds **Gnome Sort** to the built-in algorithm list. It takes three steps. To use an algorithm only in your own project, you do not need to edit the library: see [Your own algorithms](guide/06-custom-algorithms.md).
 
 ### 1. Write the algorithm
 
@@ -126,14 +127,14 @@ The algorithm is now available through `getAvailableAlgorithms()` and `parseAlgo
 
 ### Available steps
 
-| Step                  | Changes `m_Data`? | Effect                                                                                      |
-| :-------------------- | :---------------: | :------------------------------------------------------------------------------------------ |
-| `S::compare(i, j)`    |        No         | Compares values in `m_Data`.                                                                |
-| `S::compareAux(i, j)` |        No         | Compares values in `m_Aux`, the auxiliary buffer.                                           |
-| `S::swap(i, j)`       |        Yes        | Exchanges two values in `m_Data`.                                                           |
-| `S::overwrite(i, v)`  |        Yes        | Writes a value to `m_Data`; the previous value is recorded for undo.                        |
-| `S::mark(id, i)`      |        No         | Sets or moves a mark to an element. See [Marks](MARKS.md#emitting-marks-from-an-algorithm). |
-| `S::clearMark(id)`    |        No         | Removes a mark.                                                                             |
+| Step                  | Changes `m_Data`? | Effect                                                                                               |
+| :-------------------- | :---------------: | :--------------------------------------------------------------------------------------------------- |
+| `S::compare(i, j)`    |        No         | Compares values in `m_Data`.                                                                         |
+| `S::compareAux(i, j)` |        No         | Compares values in `m_Aux`, the auxiliary buffer.                                                    |
+| `S::swap(i, j)`       |        Yes        | Exchanges two values in `m_Data`.                                                                    |
+| `S::overwrite(i, v)`  |        Yes        | Writes a value to `m_Data`; the previous value is recorded for undo.                                 |
+| `S::mark(id, i)`      |        No         | Sets or moves a mark to an element. See [Marks](guide/04-marks.md#emitting-marks-from-an-algorithm). |
+| `S::clearMark(id)`    |        No         | Removes a mark.                                                                                      |
 
 Merge-style algorithms often need to write values back from scratch space. `m_Aux` starts as a copy of `m_Data`; you can update it with ordinary C++, then record writes to `m_Data` with `overwrite`. Changes to `m_Aux` are not recorded as playback steps. If your algorithm never reads `m_Aux`, override `usesAux()` to return `false` and `load()` skips that copy.
 
@@ -202,6 +203,6 @@ Runnable renderers live in the [examples](../examples/README.md): bars, a heatma
 
 <div align="center">
 
-[← Marks](MARKS.md) &nbsp;•&nbsp; [Home](../README.md)
+[← Marks](guide/04-marks.md) &nbsp;•&nbsp; [Home](../README.md)
 
 </div>

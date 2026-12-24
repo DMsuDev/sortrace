@@ -1,9 +1,7 @@
 <p align="center">
-  <a href="../README.md">Home</a> •
-  <a href="INSTALL.md">Installation</a> •
-  <a href="ARCHITECTURE.md">Architecture</a> •
-  <b>Marks</b> •
-  <a href="EXTENDING.md">Extending</a>
+  <a href="../../README.md">Home</a> •
+  <a href="README.md">Guide</a> •
+  <b>Marks</b>
 </p>
 
 # Marks
@@ -15,6 +13,8 @@ A **mark** is an optional label that an algorithm attaches to an element while t
 - [Marks](#marks)
   - [Table of Contents](#table-of-contents)
   - [The idea in 60 seconds](#the-idea-in-60-seconds)
+  - [Complete example](#complete-example)
+  - [Step by step](#step-by-step)
   - [Anatomy of a mark](#anatomy-of-a-mark)
     - [Roles](#roles)
     - [Identity](#identity)
@@ -44,6 +44,93 @@ The library **records** marks and keeps them correct while you step forward and 
 
 > [!NOTE]
 > Marks are entirely optional. An algorithm may emit none, and a renderer may ignore every one it receives.
+
+## Complete example
+
+Selection Sort marks the smallest element it has found so far.
+
+```cpp
+#include <sortrace/sortrace.hpp>
+
+#include <cstddef>
+#include <iostream>
+#include <vector>
+
+using namespace sortrace;
+
+static void show(const Playback<int>& playback)
+{
+    for (const int value : playback.getData())
+        std::cout << ' ' << value;
+    for (const auto& [id, index] : playback.getMarks())
+        std::cout << "  " << toString(id.role) << " on " << playback.getData()[static_cast<std::size_t>(index)]
+                  << " (slot " << index << ')';
+    std::cout << '\n';
+}
+
+int main()
+{
+    const std::vector<int> data = { 3, 1, 2 };
+
+    Playback<int> playback;
+    if (!playback.load(record<int>(AlgorithmType::SelectionSort, data)))
+        return 1;
+
+    while (const auto* next = playback.getCurrentOperation())
+    {
+        std::cout << toString(next->type) << ':';
+        playback.stepForward();
+        show(playback);
+    }
+
+    // Marks are restored on the way back too.
+    while (playback.getMarkIndex(MarkRole::Minimum) < 0 && playback.stepBackward())
+    {
+    }
+    std::cout << "stepped back to:";
+    show(playback);
+}
+```
+
+Output:
+
+```text
+MarkSet: 3 1 2  Minimum on 3 (slot 0)
+Compare: 3 1 2  Minimum on 3 (slot 0)
+MarkSet: 3 1 2  Minimum on 1 (slot 1)
+Compare: 3 1 2  Minimum on 1 (slot 1)
+Swap: 1 3 2  Minimum on 1 (slot 0)
+MarkClear: 1 3 2
+MarkSet: 1 3 2  Minimum on 3 (slot 1)
+Compare: 1 3 2  Minimum on 3 (slot 1)
+MarkSet: 1 3 2  Minimum on 2 (slot 2)
+Swap: 1 2 3  Minimum on 2 (slot 1)
+MarkClear: 1 2 3
+Sorted: 1 2 3
+stepped back to: 1 2 3  Minimum on 2 (slot 1)
+```
+
+## Step by step
+
+> `for (const auto& [id, index] : playback.getMarks())`
+
+Every active mark, as pairs of identity and slot.
+
+> `std::cout << "  " << toString(id.role) << " on " << playback.getData()[static_cast<std::size_t>(index)]`
+
+`toString()` names the role, and the slot gives the marked element.
+
+> `if (!playback.load(record<int>(AlgorithmType::SelectionSort, data)))`
+
+Marks are part of the recording. There is nothing to enable.
+
+> `playback.stepForward();`
+
+In the fifth line of output the swap moves the element 1 from slot 1 to slot 0, and the mark goes with it.
+
+> `while (playback.getMarkIndex(MarkRole::Minimum) < 0 && playback.stepBackward())`
+
+`getMarkIndex()` returns `-1` while the mark is not set. Stepping back over a `MarkClear` brings the mark back where it was.
 
 ## Anatomy of a mark
 
@@ -91,8 +178,8 @@ A mark exists from the moment its `MarkSet` operation is applied until a `MarkCl
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="images/marks-dark.svg">
-    <img src="images/marks-light.svg" alt="Life cycle of the pivot mark" width="95%">
+    <source media="(prefers-color-scheme: dark)" srcset="../images/marks-dark.svg">
+    <img src="../images/marks-light.svg" alt="Life cycle of the pivot mark" width="95%">
   </picture>
 </p>
 
@@ -100,7 +187,7 @@ Stepping **backward** replays this in reverse: each mark returns to exactly wher
 
 ## Emitting marks from an algorithm
 
-Marks are steps like any other: yield them from `run()` (see [Extending](EXTENDING.md#add-a-sorting-algorithm) for the full algorithm skeleton).
+Marks are steps like any other: yield them from `run()` (see [Your own algorithms](06-custom-algorithms.md) for the full algorithm skeleton).
 
 | Step               | Effect                                                                              |
 | :----------------- | :---------------------------------------------------------------------------------- |
@@ -272,6 +359,6 @@ Marks cost one operation each: they add to `operationCount` and to nothing else,
 
 <div align="center">
 
-[← Architecture](ARCHITECTURE.md) &nbsp;•&nbsp; [Home](../README.md) &nbsp;•&nbsp; [Extending →](EXTENDING.md)
+[← Incremental execution](03-session.md) &nbsp;•&nbsp; [Your own types →](05-custom-types.md)
 
 </div>

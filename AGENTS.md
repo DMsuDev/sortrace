@@ -62,7 +62,7 @@ Write the header in `algorithms/builtin/`, add the enumerator before `Count` in 
 
 ## Documentation
 
-The guides in `docs/` (install, architecture, marks, extending) and `README.md` describe behaviour in detail, including code snippets and tables. Update them when public behaviour changes. Images come in `-light` and `-dark` pairs selected with `<picture>`; change both.
+The guides in `docs/` (install, architecture, extending), the manual in `docs/guide/` and `README.md` describe behaviour in detail, including code snippets and tables. Update them when public behaviour changes. Images come in `-light` and `-dark` pairs selected with `<picture>`; change both.
 
 - **Punctuation:** Avoid em dashes (`—`) and en dashes (`–`) in prose. Use commas, parentheses, or split complex sentences with periods for better readability.
 - **Code & Technical Integrity:** Never alter C++ code blocks, identifiers, inline HTML layouts, or Doxygen tags (`@brief`, `@param`, `@return`, etc.) when editing prose, unless explicitly requested or required to fix a discrepancy with the actual codebase.
